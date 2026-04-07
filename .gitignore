@@ -1,0 +1,83 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+**/node_modules
+**/.pnp
+**/.pnp.js
+**/.yarn/install-state.gz
+
+# testing
+**/coverage
+
+# next.js
+**/.next/
+**/out/
+
+# production
+**/build
+
+# misc
+**/.DS_Store
+**/*.pem
+
+# debug
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# local env files
+**/.env*.local
+
+# vercel
+**/.vercel
+
+# typescript
+**/*.tsbuildinfo
+**/next-env.d.ts
+
+# ENV
+**/.env*
+**/*.env
+**/.env.example
+
+# storybook
+**/storybook.log
+**/storybook-static
+
+**/*.turbo
+
+*.log
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfplan
+.terraformmodules/
+terraform.tfstate
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.terraformrc
+terraform.rc
+terraform-backup/
+
+
+# Local provider cache
+.terraform/providers/
+# Remote state (if not using S3/Supabase)
+*.tfstate.*.backup
+# IDE/Editor files
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+dist
+
+*.tfvars
+!*.tfvars.example
+
+*.zip

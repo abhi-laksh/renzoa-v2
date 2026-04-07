@@ -1,0 +1,49 @@
+@import url("https://fonts.googleapis.com/css2?family=Alice&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Lexend:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap");
+
+/* Mantine in a base layer, then Tailwind — utilities layer wins over base */
+@import "@mantine/core/styles.css" layer(base);
+@import "@mantine/notifications/styles.css" layer(base);
+@import "tailwindcss";
+
+:root {
+	--background: #f5eff3;
+	--foreground: #1a0f18;
+	--surface: #fdf8fb;
+	--muted: #7a6475;
+	--border: #c4b4bf;
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-surface: var(--surface);
+	--color-muted: var(--muted);
+	--color-border: var(--border);
+	--font-sans: "Lato", sans-serif;
+	--font-heading: "Alice", serif;
+	--font-logo: "Stardos Stencil", cursive;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+		"Courier New", monospace;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--background);
+}
+
+body {
+	min-height: 100vh;
+	margin: 0;
+	background: transparent;
+	color: var(--foreground);
+	font-family: var(--font-sans);
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}

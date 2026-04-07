@@ -1,0 +1,12 @@
+├── api-services
+│   ├── auth
+│   │   ├── constants.ts
+│   │   ├── hooks.ts
+│   │   ├── requests.ts
+│   │   └── types.ts
+│   ├── common.types.ts
+│   └── http.ts
+└── app
+    ├── globals.css
+    ├── layout.tsx
+    └── page.tsx

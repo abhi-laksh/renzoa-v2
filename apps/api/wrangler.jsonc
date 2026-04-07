@@ -1,0 +1,50 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "renzoa-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-03-10",
+	"compatibility_flags": [
+		"nodejs_als"
+	],
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "renzoa-db",
+			"database_id": "00000000-0000-0000-0000-000000000000"
+		},
+		{
+			"binding": "renzoa_db",
+			"database_name": "renzoa-db",
+			"database_id": "9ff58dde-0cbc-4fe5-bde1-0a139c39cee0",
+			"remote": true
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "00000000000000000000000000000000"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "FILES",
+			"bucket_name": "renzoa-files"
+		}
+	],
+	"queues": {
+		"producers": [
+			{
+				"binding": "TASK_QUEUE",
+				"queue": "renzoa-queue"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "renzoa-queue"
+			}
+		]
+	}
+}

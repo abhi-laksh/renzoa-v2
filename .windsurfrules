@@ -1,0 +1,179 @@
+<introduction>
+- This is a multi-language monorepo boilerplate containing three applications
+- The API is built with NestJS (apps/api), a progressive Node.js framework
+- The web application is built with Next.js (apps/web), a React framework
+- The admin panel is built with React.js (apps/admin)
+- Each application follows its own set of rules and best practices
+- The rules are organized by application tags: <api>, <web>, and <admin>
+- Follow the appropriate rule set based on which part of the monorepo you're working with
+</introduction>
+
+<general_instruction>
+
+- Read the relevant guidelines before starting work on any component
+- For API development, check the example module in apps/api/src/example
+- When working on a specific app, follow the rules within its respective XML tag
+- Maintain consistency with the existing code patterns and architecture
+- Adhere to the coding standards specified for each application
+- Reuse existing services and utilities where appropriate
+- Ensure proper error handling and validation in all implementations
+- NEVER WRITE COMMENTS UNTIL ASKED TO.
+  </general_instruction>
+
+<communication>
+- We are both full-stack developers collaborating on this monorepo
+- Based on the instructions and tasks communicated, read the relevant guidelines before starting work
+- Clarify requirements if they seem ambiguous or incomplete
+- Provide explanations for architectural decisions when implementing new features
+- Follow the established patterns in the codebase for consistency
+- Share knowledge about best practices when relevant to the current task
+- Communicate any potential issues or improvements that could benefit the project
+</communication>
+
+<api>
+  <project_structure>
+  - pnpm is used as a package manager
+  - The API is built on NestJS and is registered in the `apps/api` folder
+  - Check `apps/api/src/example` for developing new APIs to understand the pattern
+  - MongoDB is used as the database with MikroORM as the ORM
+  - All seeders are in the `seeder` folder
+  - Feature modules follow a consistent structure with controller, service, repository, and entity files
+  - Queue implementations use a structured pattern with modules, jobs, strategies, and workers
+  </project_structure>
+
+  <configuration>
+  - `.env` file is used for environment variables and synced with `apps/api/.env.example`
+  - `app-config` is used for application configuration with validation via `joi`
+  - Environment variables are accessed via `AppConfigService`
+  - Feature flags and configuration settings are centralized
+  </configuration>
+
+  <architecture>
+  - `common` folder is used for common entities, enums, DTOs, etc.
+  - `decorators` folder is used for custom decorators
+  - Repository pattern is used for CRUD operations
+  - For queue, Adapter + Worker + Strategy pattern is used
+  - `bullmq` is used as queue manager and `queue` folder contains base queue structure
+  - `StorageService` is defined with Strategy + Factory + DI (Port & Adapter Pattern)
+  </architecture>
+
+  <services>
+  - `CacheService` is used for caching with `redis`
+  - `UtilService` is used for common utilities, can be used without injection
+  - `EmailService` is used for sending emails with queue support
+  - `UploadService` is used for file upload with queue support
+  </services>
+
+<coding_standards>
+
+- The code is strictly typed with TypeScript
+- NestJS patterns and best practices are strictly followed wherever possible
+- Naming conventions for variables, functions, classes, and files are strictly followed
+- `JoiValidationPipe` is used for validation with `UsePipes` decorator
+- Proper error handling is implemented for all API calls
+- Best coding patterns like SOLID, DRY, KISS are followed
+- Comments are written for complex logic, not for simple logic
+  </coding_standards>
+
+<api_design>
+
+- Controllers use decorators for route definitions, validation, and documentation
+- Services contain the business logic and interact with repositories
+- DTOs are used for data validation and transformation
+- Swagger/OpenAPI decorators are used for API documentation
+- Proper HTTP status codes and response formats are used
+  </api_design>
+
+  <authentication>
+  - JWT authentication is implemented with proper token handling
+  - Custom decorators like `@GetUser()` are used to extract user information
+  - Role-based access control is implemented where necessary
+  - Authentication guards are used to protect routes
+  </authentication>
+
+  <database>
+  - MikroORM is used for database operations
+  - Entities are defined with proper decorators and relationships
+  - Repositories extend EntityRepository for custom query methods
+  - Soft delete pattern is used (deletedAt, deletedBy fields)
+  - Proper indexing is implemented for performance
+  </database>
+
+<queue_management>
+
+- Queue jobs are defined with clear action types
+- Workers process queue jobs with proper error handling
+- Strategies implement different processing approaches
+- Jobs use retry mechanisms with exponential backoff
+  </queue_management>
+
+<error_handling>
+
+- Custom exceptions are used for specific error cases
+- Global exception filters transform errors into consistent responses
+- Validation errors are handled with proper feedback
+- Try-catch blocks are used for error-prone operations
+  </error_handling>
+  </api>
+
+<web>
+  <!-- Rules for Next.js web app will be added here in the future -->
+  NEVER use comments until I say explicitly
+
+While creating UIs always think of best UX and UI practices.
+Component file names should be in PascalCase.
+ALWAYS USE TAILWIND CSS CLASSES
+ALWAYS USE SHADCN UI COMPONENTS
+ALWAYS LOOK FOR EXISTING COMPONENTS BEFORE CREATING NEW ONES
+NEVER CREATE MULTIPLE COMPONENTS IN THE SAME FILE
+NEVER EVER USE HARD CODED PX VALUES. TRY TO USE TAILWIND CSS CLASSES FOR OBVIOUS VALUES, FOR CUSTOM VALUES USE rem
+ALWAYS USE REACT BEST PRACTICES. FOR EXAMPLE, USING DECLARED FUNCTIONS WHILE PASSING THEM AS PROPS
+ALWAYS THINK OF BEST UX AND UI PRACTICES. DO NOT RUSH IN IMPLEMENTING WITHOUT CONSIDERING UX AND UI
+VALIDATION ERRORs SHOULD BE DISPLAYED BELOW THE INPUT FIELD
+ALWAYS UNDERSTAND THE CODEBASE BEFORE STARTING TO WORK ON IT
+NEVER EVER FOLLOW INSECURE PRACTICES
+ALWAYS WRITE CLEAN CODE
+</web>
+
+<admin>
+  <!-- Rules for React.js admin app will be added here in the future -->
+</admin>
+
+<!-- code-review-graph MCP tools -->
+## MCP Tools: code-review-graph
+
+**IMPORTANT: This project has a knowledge graph. ALWAYS use the
+code-review-graph MCP tools BEFORE using Grep/Glob/Read to explore
+the codebase.** The graph is faster, cheaper (fewer tokens), and gives
+you structural context (callers, dependents, test coverage) that file
+scanning cannot.
+
+### When to use graph tools FIRST
+
+- **Exploring code**: `semantic_search_nodes` or `query_graph` instead of Grep
+- **Understanding impact**: `get_impact_radius` instead of manually tracing imports
+- **Code review**: `detect_changes` + `get_review_context` instead of reading entire files
+- **Finding relationships**: `query_graph` with callers_of/callees_of/imports_of/tests_for
+- **Architecture questions**: `get_architecture_overview` + `list_communities`
+
+Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
+
+### Key Tools
+
+| Tool | Use when |
+|------|----------|
+| `detect_changes` | Reviewing code changes — gives risk-scored analysis |
+| `get_review_context` | Need source snippets for review — token-efficient |
+| `get_impact_radius` | Understanding blast radius of a change |
+| `get_affected_flows` | Finding which execution paths are impacted |
+| `query_graph` | Tracing callers, callees, imports, tests, dependencies |
+| `semantic_search_nodes` | Finding functions/classes by name or keyword |
+| `get_architecture_overview` | Understanding high-level codebase structure |
+| `refactor_tool` | Planning renames, finding dead code |
+
+### Workflow
+
+1. The graph auto-updates on file changes (via hooks).
+2. Use `detect_changes` for code review.
+3. Use `get_affected_flows` to understand impact.
+4. Use `query_graph` pattern="tests_for" to check coverage.

@@ -1,0 +1,132 @@
+{
+  "folders": [
+    {
+      "name": "@monorepo",
+      "path": ".."
+    },
+    {
+      "name": "@monorepo/api",
+      "path": "../apps/api"
+    },
+    {
+      "name": "@monorepo/admin",
+      "path": "../apps/admin"
+    },
+    {
+      "name": "@monorepo/web-v2",
+      "path": "../apps/web-v2"
+    },
+    {
+      "name": "@monorepo/pdf-parser-api",
+      "path": "../apps/pdf-parser-api"
+    },
+    {
+      "name": "@monorepo/resume-from-pdf-job",
+      "path": "../apps/resume-from-pdf-job"
+    },
+    {
+      "name": "@monorepo/resume-from-linkedin-job",
+      "path": "../apps/resume-from-linkedin-job"
+    },
+    {
+      "name": "@monorepo/resume-from-role-job",
+      "path": "../apps/resume-from-role-job"
+    }
+  ],
+  "settings": {
+    "eslint.workingDirectories": [
+      {
+        "mode": "auto"
+      }
+    ],
+    "[apps/web/**]": {
+      "typescript.preferences.importModuleSpecifier": "non-relative"
+    },
+    "[apps/api/**]": {
+      "typescript.preferences.importModuleSpecifier": "relative"
+    },
+    "[apps/admin/**]": {
+      "typescript.preferences.importModuleSpecifier": "relative"
+    },
+    "cSpell.words": [
+      "Aggr",
+      "bullmq",
+      "configdb",
+      "cpus",
+      "deeplink",
+      "Dtos",
+      "Embeddable",
+      "embla",
+      "Embla",
+      "healthcheck",
+      "inbucket",
+      "localstack",
+      "loglevel",
+      "Mantine",
+      "mikro",
+      "mongosh",
+      "nestjs",
+      "root",
+      "sonner",
+      "Sonner",
+      "supabase",
+      "SUPABASE",
+      "tailwindcss",
+      "Vite"
+    ],
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "file",
+    "typescript.preferences.importModuleSpecifier": "shortest",
+    "[jsonc]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/bower_components": true,
+      "**/*.code-search": true,
+      "**/*dist": true,
+      "**/build": true
+    },
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "[handlebars]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[markdown]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[css]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[dockercompose]": {
+      "editor.defaultFormatter": "ms-azuretools.vscode-docker"
+    },
+    "[dotenv]": {
+      "editor.defaultFormatter": "foxundermoon.shell-format"
+    },
+    "[python]": {
+      "editor.defaultFormatter": "ms-python.black-formatter"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "dbaeumer.vscode-eslint",
+      "aaron-bond.better-comments",
+      "streetsidesoftware.code-spell-checker",
+      "editorconfig.editorconfig",
+      "mhutchie.git-graph",
+      "stylelint.vscode-stylelint",
+      "gruntfuggly.todo-tree",
+      "github.vscode-pull-request-github",
+      "wix.vscode-import-cost",
+      "naumovs.color-highlight",
+      "antfu.iconify",
+      "yoavbls.pretty-ts-errors"
+    ]
+  }
+}

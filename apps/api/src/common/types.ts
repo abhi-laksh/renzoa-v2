@@ -1,0 +1,31 @@
+export interface AppEnv {
+  Bindings: {
+    DB: D1Database;
+    CACHE: KVNamespace;
+    FILES: R2Bucket;
+    TASK_QUEUE: Queue;
+    BETTER_AUTH_SECRET: string;
+    BETTER_AUTH_URL: string;
+    GOOGLE_CLIENT_ID: string;
+    GOOGLE_CLIENT_SECRET: string;
+    WEB_ORIGIN: string;
+  };
+}
+
+export interface ApiError {
+  code: string;
+  message: string;
+  details?: unknown;
+}
+
+export interface ApiMeta {
+  requestId?: string;
+  timestamp: string;
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data: T | null;
+  error: ApiError | null;
+  meta: ApiMeta;
+}
