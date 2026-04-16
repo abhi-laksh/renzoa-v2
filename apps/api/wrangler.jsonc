@@ -9,18 +9,27 @@
 	"observability": {
 		"enabled": true
 	},
+	"vars": {
+		"OTP_LENGTH": "6",
+		"OTP_TTL_SECONDS": "300",
+		"OTP_RESEND_COOLDOWN_SECONDS": "60",
+		"OTP_MAX_ATTEMPTS": "5",
+		"OTP_SESSION_TTL_SECONDS": "604800",
+		"OTP_EMAIL_FROM": "no-reply@example.com",
+		"OTP_EMAIL_PROVIDER_URL": "https://api.example.com/email/send"
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "renzoa-db",
 			"database_id": "00000000-0000-0000-0000-000000000000"
-		},
-		{
-			"binding": "renzoa_db",
-			"database_name": "renzoa-db",
-			"database_id": "9ff58dde-0cbc-4fe5-bde1-0a139c39cee0",
-			"remote": true
 		}
+		// {
+		// 	"binding": "renzoa_db",
+		// 	"database_name": "renzoa-db",
+		// 	"database_id": "9ff58dde-0cbc-4fe5-bde1-0a139c39cee0",
+		// 	"remote": true
+		// }
 	],
 	"kv_namespaces": [
 		{

@@ -9,6 +9,14 @@ export interface AppEnv {
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
     WEB_ORIGIN: string;
+    OTP_LENGTH?: string;
+    OTP_TTL_SECONDS?: string;
+    OTP_RESEND_COOLDOWN_SECONDS?: string;
+    OTP_MAX_ATTEMPTS?: string;
+    OTP_SESSION_TTL_SECONDS?: string;
+    OTP_EMAIL_FROM: string;
+    OTP_EMAIL_PROVIDER_URL: string;
+    OTP_EMAIL_PROVIDER_KEY: string;
   };
 }
 

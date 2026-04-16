@@ -14,6 +14,10 @@ describe("auth route", () => {
         getCurrentSession: vi.fn().mockResolvedValue(null),
         requireCurrentSession: vi.fn(),
       },
+      otpService: {
+        requestOtp: vi.fn(),
+        verifyOtp: vi.fn(),
+      },
     }));
 
     const response = await router.request("/session");
@@ -43,6 +47,10 @@ describe("auth route", () => {
             message: "Authentication is required.",
           }),
         ),
+      },
+      otpService: {
+        requestOtp: vi.fn(),
+        verifyOtp: vi.fn(),
       },
     }));
 
@@ -77,6 +85,10 @@ describe("auth route", () => {
       service: {
         getCurrentSession: vi.fn(),
         requireCurrentSession: vi.fn(),
+      },
+      otpService: {
+        requestOtp: vi.fn(),
+        verifyOtp: vi.fn(),
       },
     }));
 

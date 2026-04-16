@@ -7,6 +7,14 @@ export const ENV_KEYS = {
   googleClientId: "GOOGLE_CLIENT_ID",
   googleClientSecret: "GOOGLE_CLIENT_SECRET",
   webOrigin: "WEB_ORIGIN",
+  otpLength: "OTP_LENGTH",
+  otpTtlSeconds: "OTP_TTL_SECONDS",
+  otpResendCooldownSeconds: "OTP_RESEND_COOLDOWN_SECONDS",
+  otpMaxAttempts: "OTP_MAX_ATTEMPTS",
+  otpSessionTtlSeconds: "OTP_SESSION_TTL_SECONDS",
+  otpEmailFrom: "OTP_EMAIL_FROM",
+  otpEmailProviderUrl: "OTP_EMAIL_PROVIDER_URL",
+  otpEmailProviderKey: "OTP_EMAIL_PROVIDER_KEY",
 } as const;
 
 export const ERROR_CODES = {
@@ -15,12 +23,18 @@ export const ERROR_CODES = {
   notFound: "NOT_FOUND",
   rateLimited: "RATE_LIMITED",
   unauthorized: "UNAUTHORIZED",
+  otpInvalid: "OTP_INVALID",
+  otpExpired: "OTP_EXPIRED",
+  otpCooldown: "OTP_COOLDOWN",
+  otpTooManyAttempts: "OTP_TOO_MANY_ATTEMPTS",
 } as const;
 
 export const AUTH_PATHS = {
   basePath: "/auth",
   me: "/me",
   session: "/session",
+  otpRequest: "/otp/request",
+  otpVerify: "/otp/verify",
 } as const;
 
 export const CLOUDFLARE_RESOURCE_COMMANDS = {

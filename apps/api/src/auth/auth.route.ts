@@ -2,11 +2,16 @@ import { Hono } from "hono";
 import { APIError } from "better-auth/api";
 import { createDb } from "../db/index";
 import { createBetterAuth } from "../lib/better-auth";
+import { readOtpConfig } from "../lib/otp/config";
+import { resolveOtpSender } from "../lib/otp/sender";
 import { ERROR_CODES } from "../common/constants";
 import type { AppEnv } from "../common/types";
 import { fail, ok } from "../common/utils";
 import { createAuthRepository } from "./auth.repository";
 import { createAuthService } from "./auth.service";
+import { createOtpRepository } from "./otp.repository";
+import { createOtpRouter } from "./otp.route";
+import { createOtpService } from "./otp.service";
 import type { AuthRouteDependencies } from "./auth.types";
 
 function getDependencies(env: AppEnv["Bindings"]): AuthRouteDependencies {
@@ -14,12 +19,19 @@ function getDependencies(env: AppEnv["Bindings"]): AuthRouteDependencies {
   const auth = createBetterAuth(env);
   const repository = createAuthRepository(db);
   const service = createAuthService(auth, repository);
+  const otpRepository = createOtpRepository(db, env.CACHE);
+  const otpService = createOtpService({
+    config: readOtpConfig(env),
+    repository: otpRepository,
+    sender: resolveOtpSender(env),
+  });
 
   return {
     auth,
     db,
     repository,
     service,
+    otpService,
   };
 }
 
@@ -41,6 +53,11 @@ export function createAuthRouter(
 
     return c.json(ok(session));
   });
+
+  authRouter.route(
+    "/otp",
+    createOtpRouter((env) => ({ service: resolveDependencies(env).otpService })),
+  );
 
   authRouter.all("/*", async (c) => {
     const { auth } = resolveDependencies(c.env);
@@ -65,7 +82,9 @@ export function createAuthRouter(
             ? 403
             : error.status === "BAD_REQUEST"
               ? 400
-              : 500;
+              : error.status === "TOO_MANY_REQUESTS"
+                ? 429
+                : 500;
 
       return c.json(
         fail(

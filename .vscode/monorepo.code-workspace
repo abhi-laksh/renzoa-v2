@@ -9,28 +9,8 @@
       "path": "../apps/api"
     },
     {
-      "name": "@monorepo/admin",
-      "path": "../apps/admin"
-    },
-    {
-      "name": "@monorepo/web-v2",
-      "path": "../apps/web-v2"
-    },
-    {
-      "name": "@monorepo/pdf-parser-api",
-      "path": "../apps/pdf-parser-api"
-    },
-    {
-      "name": "@monorepo/resume-from-pdf-job",
-      "path": "../apps/resume-from-pdf-job"
-    },
-    {
-      "name": "@monorepo/resume-from-linkedin-job",
-      "path": "../apps/resume-from-linkedin-job"
-    },
-    {
-      "name": "@monorepo/resume-from-role-job",
-      "path": "../apps/resume-from-role-job"
+      "name": "@monorepo/web",
+      "path": "../apps/web"
     }
   ],
   "settings": {
@@ -39,15 +19,6 @@
         "mode": "auto"
       }
     ],
-    "[apps/web/**]": {
-      "typescript.preferences.importModuleSpecifier": "non-relative"
-    },
-    "[apps/api/**]": {
-      "typescript.preferences.importModuleSpecifier": "relative"
-    },
-    "[apps/admin/**]": {
-      "typescript.preferences.importModuleSpecifier": "relative"
-    },
     "cSpell.words": [
       "Aggr",
       "bullmq",
@@ -77,7 +48,6 @@
     "editor.defaultFormatter": "dbaeumer.vscode-eslint",
     "editor.formatOnSave": true,
     "editor.formatOnSaveMode": "file",
-    "typescript.preferences.importModuleSpecifier": "shortest",
     "[jsonc]": {
       "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
@@ -103,15 +73,6 @@
     "[css]": {
       "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
-    "[dockercompose]": {
-      "editor.defaultFormatter": "ms-azuretools.vscode-docker"
-    },
-    "[dotenv]": {
-      "editor.defaultFormatter": "foxundermoon.shell-format"
-    },
-    "[python]": {
-      "editor.defaultFormatter": "ms-python.black-formatter"
-    }
   },
   "extensions": {
     "recommendations": [
