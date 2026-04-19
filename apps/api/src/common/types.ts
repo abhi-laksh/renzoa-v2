@@ -17,6 +17,7 @@ export interface AppEnv {
     OTP_EMAIL_FROM: string;
     OTP_EMAIL_PROVIDER_URL: string;
     OTP_EMAIL_PROVIDER_KEY: string;
+    ANTHROPIC_API_KEY: string;
   };
 }
 
