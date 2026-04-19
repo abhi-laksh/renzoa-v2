@@ -11,6 +11,8 @@ import type { AppEnv } from "./common/types";
 import { fail } from "./common/utils";
 import { createDocsRouter } from "./docs/docs.route";
 import { createHealthRouter } from "./health/health.route";
+import { createResumeRouter } from "./resume/resume.route";
+import { handleQueue } from "./queue/consumer";
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -56,6 +58,7 @@ export function createApp() {
   app.route("/health", createHealthRouter());
   app.route("/", createDocsRouter());
   app.route(AUTH_PATHS.basePath, createAuthRouter());
+  app.route("/resumes", createResumeRouter());
 
   app.notFound((c) => {
     const requestId = c.req.header("cf-ray") ?? c.req.header("x-request-id");
@@ -70,4 +73,12 @@ export function createApp() {
 
 const app = createApp();
 
-export default app;
+interface WorkerExports {
+  fetch: typeof app.fetch;
+  queue: (batch: MessageBatch<{ type: string; [key: string]: unknown }>, env: AppEnv["Bindings"]) => Promise<void>;
+}
+
+export default {
+  fetch: app.fetch,
+  queue: handleQueue,
+} satisfies WorkerExports;
