@@ -11,6 +11,9 @@ import type { AppEnv } from "./common/types";
 import { fail } from "./common/utils";
 import { createDocsRouter } from "./docs/docs.route";
 import { createHealthRouter } from "./health/health.route";
+import { createResumeRouter } from "./resume/resume.route";
+import { handleQueue } from "./queue/consumer";
+import type { ParseResumeMessage } from "./queue/handlers/parse-resume";
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -56,6 +59,7 @@ export function createApp() {
   app.route("/health", createHealthRouter());
   app.route("/", createDocsRouter());
   app.route(AUTH_PATHS.basePath, createAuthRouter());
+  app.route("/resumes", createResumeRouter());
 
   app.notFound((c) => {
     const requestId = c.req.header("cf-ray") ?? c.req.header("x-request-id");
@@ -70,4 +74,7 @@ export function createApp() {
 
 const app = createApp();
 
-export default app;
+export default {
+  fetch: app.fetch,
+  queue: handleQueue as ExportedHandlerQueueHandler<AppEnv["Bindings"], ParseResumeMessage>,
+};

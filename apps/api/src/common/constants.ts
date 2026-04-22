@@ -15,6 +15,7 @@ export const ENV_KEYS = {
   otpEmailFrom: "OTP_EMAIL_FROM",
   otpEmailProviderUrl: "OTP_EMAIL_PROVIDER_URL",
   otpEmailProviderKey: "OTP_EMAIL_PROVIDER_KEY",
+  anthropicApiKey: "ANTHROPIC_API_KEY",
 } as const;
 
 export const ERROR_CODES = {
@@ -27,6 +28,8 @@ export const ERROR_CODES = {
   otpExpired: "OTP_EXPIRED",
   otpCooldown: "OTP_COOLDOWN",
   otpTooManyAttempts: "OTP_TOO_MANY_ATTEMPTS",
+  invalidFileType: "INVALID_FILE_TYPE",
+  fileTooLarge: "FILE_TOO_LARGE",
 } as const;
 
 export const AUTH_PATHS = {
