@@ -9,6 +9,11 @@
 	"observability": {
 		"enabled": true
 	},
+	// Secrets (set via `wrangler secret put`):
+	// - BETTER_AUTH_SECRET
+	// - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+	// - OTP_EMAIL_PROVIDER_KEY
+	// - ANTHROPIC_API_KEY
 	"vars": {
 		"OTP_LENGTH": "6",
 		"OTP_TTL_SECONDS": "300",
