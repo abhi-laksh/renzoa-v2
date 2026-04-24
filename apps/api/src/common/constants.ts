@@ -27,6 +27,8 @@ export const ERROR_CODES = {
   otpExpired: "OTP_EXPIRED",
   otpCooldown: "OTP_COOLDOWN",
   otpTooManyAttempts: "OTP_TOO_MANY_ATTEMPTS",
+  invalidFileType: "INVALID_FILE_TYPE",
+  fileTooLarge: "FILE_TOO_LARGE",
 } as const;
 
 export const AUTH_PATHS = {

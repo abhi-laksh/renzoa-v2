@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.91.0",
     "@hono/zod-openapi": "^1.2.2",
     "@hono/zod-validator": "^0.7.2",
     "@scalar/hono-api-reference": "^0.9.16",
@@ -20,6 +21,8 @@
     "drizzle-orm": "^0.44.7",
     "hono": "^4.12.6",
     "hono-rate-limiter": "^0.4.2",
+    "nanoid": "^5.1.9",
+    "unpdf": "^1.6.0",
     "zod": "^4.1.11"
   },
   "devDependencies": {
