@@ -1,38 +1,52 @@
-<!-- code-review-graph MCP tools -->
-## MCP Tools: code-review-graph
+## **MCP Tools: Neo4j Knowledge Graph**
 
-**IMPORTANT: This project has a knowledge graph. ALWAYS use the
-code-review-graph MCP tools BEFORE using Grep/Glob/Read to explore
-the codebase.** The graph is faster, cheaper (fewer tokens), and gives
-you structural context (callers, dependents, test coverage) that file
-scanning cannot.
+**IMPORTANT: This project is backed by a Neo4j knowledge graph. ALWAYS query the graph BEFORE using Grep/Glob/Read.**
+The graph is faster, cheaper, and gives structural context (callers, dependencies, test coverage) that file scanning cannot.
 
-### When to use graph tools FIRST
+---
 
-- **Exploring code**: `semantic_search_nodes` or `query_graph` instead of Grep
-- **Understanding impact**: `get_impact_radius` instead of manually tracing imports
-- **Code review**: `detect_changes` + `get_review_context` instead of reading entire files
-- **Finding relationships**: `query_graph` with callers_of/callees_of/imports_of/tests_for
-- **Architecture questions**: `get_architecture_overview` + `list_communities`
+### **When to use Neo4j FIRST**
 
-Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
+- **Exploring code**
+  → Query nodes (functions, classes) instead of Grep
 
-### Key Tools
+- **Understanding impact**
+  → Traverse dependency relationships instead of manually tracing imports
 
-| Tool | Use when |
-|------|----------|
-| `detect_changes` | Reviewing code changes — gives risk-scored analysis |
-| `get_review_context` | Need source snippets for review — token-efficient |
-| `get_impact_radius` | Understanding blast radius of a change |
-| `get_affected_flows` | Finding which execution paths are impacted |
-| `query_graph` | Tracing callers, callees, imports, tests, dependencies |
-| `semantic_search_nodes` | Finding functions/classes by name or keyword |
-| `get_architecture_overview` | Understanding high-level codebase structure |
-| `refactor_tool` | Planning renames, finding dead code |
+- **Code review**
+  → Analyze changed nodes + fetch only relevant subgraphs/snippets
 
-### Workflow
+- **Finding relationships**
+  → Use graph traversals (callers, callees, imports, tests)
 
-1. The graph auto-updates on file changes (via hooks).
-2. Use `detect_changes` for code review.
-3. Use `get_affected_flows` to understand impact.
-4. Use `query_graph` pattern="tests_for" to check coverage.
+- **Architecture questions**
+  → Query high-level graph structure / communities
+
+---
+
+### **Core Operations (Neo4j mindset)**
+
+| Goal            | Graph Approach                             |
+| --------------- | ------------------------------------------ |
+| Find code       | Node search (by name, embedding, or label) |
+| Review changes  | Diff nodes + inspect connected subgraph    |
+| Impact analysis | Traverse outgoing/incoming edges           |
+| Execution flow  | Path queries                               |
+| Test coverage   | Traverse `tests_for` relationships         |
+| Refactoring     | Detect unused / weakly connected nodes     |
+
+---
+
+### **Workflow**
+
+1. The graph auto-updates as code changes.
+2. Start with **node or semantic search**.
+3. Traverse relationships to understand impact.
+4. Check **test coverage via graph edges**.
+5. Only read files if the graph lacks detail.
+
+---
+
+### **Rule of thumb**
+
+- If you're about to Grep, you're doing it wrong. Query the graph first.

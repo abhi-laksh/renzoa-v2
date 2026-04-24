@@ -1,4 +1,4 @@
-import type { ApiMeta, ApiResponse } from "./types";
+import type { ApiMeta, ApiResponse, FailureResponse, SuccessResponse } from "./types";
 
 function createMeta(requestId?: string): ApiMeta {
   return {
@@ -7,7 +7,7 @@ function createMeta(requestId?: string): ApiMeta {
   };
 }
 
-export function ok<T>(data: T, requestId?: string): ApiResponse<T> {
+export function ok<T>(data: T, requestId?: string): SuccessResponse<T> {
   return {
     success: true,
     data,
@@ -21,7 +21,7 @@ export function fail(
   message: string,
   details?: unknown,
   requestId?: string,
-): ApiResponse<null> {
+): FailureResponse {
   return {
     success: false,
     data: null,
@@ -33,3 +33,5 @@ export function fail(
     meta: createMeta(requestId),
   };
 }
+
+export type { ApiResponse };

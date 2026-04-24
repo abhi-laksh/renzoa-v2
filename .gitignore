@@ -81,3 +81,8 @@ dist
 !*.tfvars.example
 
 *.zip
+
+# graph scanner
+.graphrc.json
+.graph.clock
+.graph.log

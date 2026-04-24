@@ -27,6 +27,26 @@ export const ERROR_CODES = {
   otpExpired: "OTP_EXPIRED",
   otpCooldown: "OTP_COOLDOWN",
   otpTooManyAttempts: "OTP_TOO_MANY_ATTEMPTS",
+  invalidFileType: "INVALID_FILE_TYPE",
+  fileTooLarge: "FILE_TOO_LARGE",
+  resumeParseFailed: "RESUME_PARSE_FAILED",
+  badRequest: "BAD_REQUEST",
+} as const;
+
+export const RESUME_PATHS = {
+  basePath: "/resumes",
+  upload: "/upload",
+  list: "/",
+  detail: "/:id",
+  delete: "/:id",
+  download: "/:id/download",
+} as const;
+
+export const RESUME_LIMITS = {
+  maxFileSizeBytes: 5 * 1024 * 1024,
+  uploadRateWindowMs: 60_000,
+  uploadRateLimit: 10,
+  llmMaxInputChars: 32_000,
 } as const;
 
 export const AUTH_PATHS = {

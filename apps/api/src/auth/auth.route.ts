@@ -1,18 +1,20 @@
-import { Hono } from "hono";
+import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { APIError } from "better-auth/api";
+import { ERROR_CODES } from "../common/constants";
+import { errorResponse, jsonContent } from "../common/openapi";
+import type { AppEnv } from "../common/types";
+import { fail, ok } from "../common/utils";
 import { createDb } from "../db/index";
 import { createBetterAuth } from "../lib/better-auth";
 import { readOtpConfig } from "../lib/otp/config";
 import { resolveOtpSender } from "../lib/otp/sender";
-import { ERROR_CODES } from "../common/constants";
-import type { AppEnv } from "../common/types";
-import { fail, ok } from "../common/utils";
 import { createAuthRepository } from "./auth.repository";
+import { authSessionEnvelopeSchema } from "./auth.schema";
 import { createAuthService } from "./auth.service";
+import type { AuthRouteDependencies } from "./auth.types";
 import { createOtpRepository } from "./otp.repository";
 import { createOtpRouter } from "./otp.route";
 import { createOtpService } from "./otp.service";
-import type { AuthRouteDependencies } from "./auth.types";
 
 function getDependencies(env: AppEnv["Bindings"]): AuthRouteDependencies {
   const db = createDb(env);
@@ -35,23 +37,45 @@ function getDependencies(env: AppEnv["Bindings"]): AuthRouteDependencies {
   };
 }
 
+const sessionRoute = createRoute({
+  method: "get",
+  path: "/session",
+  tags: ["Auth"],
+  summary: "Get current session if present",
+  responses: {
+    200: jsonContent(
+      authSessionEnvelopeSchema.nullable().openapi("SessionResponse"),
+      "Returns the current session or null",
+    ),
+  },
+});
+
+const meRoute = createRoute({
+  method: "get",
+  path: "/me",
+  tags: ["Auth"],
+  summary: "Get current authenticated user",
+  responses: {
+    200: jsonContent(authSessionEnvelopeSchema, "Authenticated session"),
+    401: errorResponse,
+  },
+});
+
 export function createAuthRouter(
   resolveDependencies: (env: AppEnv["Bindings"]) => AuthRouteDependencies = getDependencies,
 ) {
-  const authRouter = new Hono<AppEnv>();
+  const authRouter = new OpenAPIHono<AppEnv>();
 
-  authRouter.get("/session", async (c) => {
+  authRouter.openapi(sessionRoute, async (c) => {
     const { service } = resolveDependencies(c.env);
     const session = await service.getCurrentSession(c.req.raw.headers);
-
-    return c.json(ok(session));
+    return c.json(ok(session), 200);
   });
 
-  authRouter.get("/me", async (c) => {
+  authRouter.openapi(meRoute, async (c) => {
     const { service } = resolveDependencies(c.env);
     const session = await service.requireCurrentSession(c.req.raw.headers);
-
-    return c.json(ok(session));
+    return c.json(ok(session), 200);
   });
 
   authRouter.route(

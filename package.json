@@ -10,7 +10,10 @@
     "lint:web": "pnpm --filter \"./apps/web\" run lint-format",
     "lint:admin": "pnpm --filter \"./apps/admin\" run lint-format",
     "lint:api": "pnpm --filter \"./apps/api\" run lint-format",
-    "lint:all": "concurrently \"pnpm run lint:web\" \"pnpm run lint:admin\" \"pnpm run lint:api\""
+    "lint:all": "concurrently \"pnpm run lint:web\" \"pnpm run lint:admin\" \"pnpm run lint:api\"",
+    "graph:rebuild": "node neo4j.js rebuild",
+    "graph:watch": "node neo4j.js watch",
+    "graph:update": "node neo4j.js update"
   },
   "keywords": [],
   "author": "",
@@ -31,8 +34,13 @@
     }
   },
   "dependencies": {
+    "@babel/parser": "^7.29.2",
     "@hookform/resolvers": "^5.0.1",
+    "esprima": "^4.0.1",
+    "fb-watchman": "^2.0.2",
+    "neo4j-driver": "^6.0.1",
     "react-hook-form": "^7.57.0",
+    "ts-morph": "^25.0.1",
     "use-stick-to-bottom": "0.0.1",
     "zod": "^3.25.50"
   }

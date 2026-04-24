@@ -1,12 +1,20 @@
+import type { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { Hono } from "hono";
+import { APP_VERSION } from "../common/constants";
 import type { AppEnv } from "../common/types";
-import { openApiDocument } from "./openapi";
 
-export function createDocsRouter() {
+export function createDocsRouter(app: OpenAPIHono<AppEnv>) {
   const docs = new Hono<AppEnv>();
 
-  docs.get("/openapi.json", (c) => c.json(openApiDocument));
+  app.doc("/openapi.json", {
+    openapi: "3.1.0",
+    info: {
+      title: "Renzoa API",
+      version: APP_VERSION,
+    },
+  });
+
   docs.get(
     "/docs",
     Scalar({

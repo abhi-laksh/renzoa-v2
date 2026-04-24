@@ -17,6 +17,7 @@ export interface AppEnv {
     OTP_EMAIL_FROM: string;
     OTP_EMAIL_PROVIDER_URL: string;
     OTP_EMAIL_PROVIDER_KEY: string;
+    ANTHROPIC_API_KEY: string;
   };
 }
 
@@ -31,9 +32,18 @@ export interface ApiMeta {
   timestamp: string;
 }
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T | null;
-  error: ApiError | null;
+export interface SuccessResponse<T> {
+  success: true;
+  data: T;
+  error: null;
   meta: ApiMeta;
 }
+
+export interface FailureResponse {
+  success: false;
+  data: null;
+  error: ApiError;
+  meta: ApiMeta;
+}
+
+export type ApiResponse<T> = SuccessResponse<T> | FailureResponse;

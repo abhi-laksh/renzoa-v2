@@ -1,7 +1,7 @@
-import { Hono } from "hono";
+import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { createAuthRouter } from "./auth/auth.route";
-import { AUTH_PATHS } from "./common/constants";
+import { AUTH_PATHS, RESUME_PATHS } from "./common/constants";
 import {
   createRateLimiter,
   globalErrorHandler,
@@ -11,9 +11,11 @@ import type { AppEnv } from "./common/types";
 import { fail } from "./common/utils";
 import { createDocsRouter } from "./docs/docs.route";
 import { createHealthRouter } from "./health/health.route";
+import { queueConsumer } from "./queue/consumer";
+import { createResumeRouter } from "./resume/resume.route";
 
 export function createApp() {
-  const app = new Hono<AppEnv>();
+  const app = new OpenAPIHono<AppEnv>();
 
   app.use("*", requestLogger);
   app.use(
@@ -43,7 +45,8 @@ export function createApp() {
       skip: (c) =>
         c.req.path === "/health" ||
         c.req.path === "/docs" ||
-        c.req.path === "/openapi.json",
+        c.req.path === "/openapi.json" ||
+        c.req.path.startsWith(RESUME_PATHS.basePath),
     }),
   );
 
@@ -54,8 +57,9 @@ export function createApp() {
   });
 
   app.route("/health", createHealthRouter());
-  app.route("/", createDocsRouter());
   app.route(AUTH_PATHS.basePath, createAuthRouter());
+  app.route(RESUME_PATHS.basePath, createResumeRouter());
+  app.route("/", createDocsRouter(app));
 
   app.notFound((c) => {
     const requestId = c.req.header("cf-ray") ?? c.req.header("x-request-id");
@@ -70,4 +74,9 @@ export function createApp() {
 
 const app = createApp();
 
-export default app;
+export default {
+  fetch: app.fetch,
+  async queue(batch: MessageBatch<unknown>, env: AppEnv["Bindings"]) {
+    await queueConsumer(batch, env);
+  },
+};
