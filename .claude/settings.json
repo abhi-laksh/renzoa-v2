@@ -44,12 +44,22 @@
   },
   "effortLevel": "medium",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '<system-reminder>NEO4J GRAPH ACTIVE for this project. Query mcp__neo4j__read_query BEFORE any Read/Grep. Use Read only with offset+limit from graph results.</system-reminder>'"
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "printf 'Read-first: use neo4j-read MCP tools (read-cypher / get-schema) before Grep/Read for structural questions (callers, imports, symbols, docs). Fall back to files only when the graph returns nothing.'"
+            "command": "echo '<system-reminder>Reminder: graph-first. mcp__neo4j__read_query before Read/Grep.</system-reminder>'"
           }
         ]
       }

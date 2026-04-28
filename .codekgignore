@@ -1,0 +1,5 @@
+.claude/
+.wrangler
+.vscode
+.husky
+.obsidian

@@ -21,6 +21,7 @@
   "packageManager": "pnpm@10.10.0",
   "devDependencies": {
     "@commitlint/cli": "^19.8.0",
+    "code-kg": "github:abhi-laksh/code-kg",
     "commitizen": "^4.3.1",
     "commitlint-config-gitmoji": "^2.3.1",
     "concurrently": "^9.1.2",

@@ -1,49 +1,47 @@
-@import url("https://fonts.googleapis.com/css2?family=Alice&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Lexend:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap");
-
-/* Mantine in a base layer, then Tailwind — utilities layer wins over base */
-@import "@mantine/core/styles.css" layer(base);
-@import "@mantine/notifications/styles.css" layer(base);
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@100..800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300..700&display=swap");
 @import "tailwindcss";
 
-:root {
-	--background: #f5eff3;
-	--foreground: #1a0f18;
-	--surface: #fdf8fb;
-	--muted: #7a6475;
-	--border: #c4b4bf;
-}
-
 @theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
-	--color-surface: var(--surface);
-	--color-muted: var(--muted);
-	--color-border: var(--border);
-	--font-sans: "Lato", sans-serif;
-	--font-heading: "Alice", serif;
-	--font-logo: "Stardos Stencil", cursive;
-	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-		"Courier New", monospace;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-grotesk: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-* {
-	box-sizing: border-box;
+:root {
+  /* coffee / leather brown palette */
+  --bg: #f6efe2;        /* cream paper */
+  --surface: #fdf8ec;   /* warm off-white */
+  --fg: #2a1a10;        /* espresso */
+  --muted: #7a6553;     /* aged paper text */
+  --border: #d9c9ad;    /* soft tan */
+  --primary: #5a3825;   /* leather brown */
+  --primary-fg: #fdf8ec;
+  --accent: #c89a6a;    /* caramel */
 }
 
-html {
-	background: var(--background);
-}
+* { box-sizing: border-box; }
+
+html, body { background: var(--bg); color: var(--fg); }
 
 body {
-	min-height: 100vh;
-	margin: 0;
-	background: transparent;
-	color: var(--foreground);
-	font-family: var(--font-sans);
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-a {
-	color: inherit;
-	text-decoration: none;
-}
+a { color: inherit; text-decoration: none; }
+
+::selection { background: var(--primary); color: var(--primary-fg); }

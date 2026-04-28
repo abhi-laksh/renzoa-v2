@@ -2,22 +2,22 @@
   "folders": [
     {
       "name": "@monorepo",
-      "path": ".."
+      "path": "..",
     },
     {
       "name": "@monorepo/api",
-      "path": "../apps/api"
+      "path": "../apps/api",
     },
     {
       "name": "@monorepo/web",
-      "path": "../apps/web"
-    }
+      "path": "../apps/web",
+    },
   ],
   "settings": {
     "eslint.workingDirectories": [
       {
-        "mode": "auto"
-      }
+        "mode": "auto",
+      },
     ],
     "cSpell.words": [
       "Aggr",
@@ -43,35 +43,35 @@
       "supabase",
       "SUPABASE",
       "tailwindcss",
-      "Vite"
+      "Vite",
     ],
     "editor.defaultFormatter": "dbaeumer.vscode-eslint",
     "editor.formatOnSave": true,
     "editor.formatOnSaveMode": "file",
     "[jsonc]": {
-      "editor.defaultFormatter": "esbenp.prettier-vscode"
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[typescript]": {
-      "editor.defaultFormatter": "esbenp.prettier-vscode"
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "search.exclude": {
       "**/node_modules": true,
       "**/bower_components": true,
       "**/*.code-search": true,
       "**/*dist": true,
-      "**/build": true
+      "**/build": true,
     },
     "editor.codeActionsOnSave": {
-      "source.fixAll.eslint": "explicit"
+      "source.fixAll.eslint": "explicit",
     },
     "[handlebars]": {
-      "editor.defaultFormatter": "esbenp.prettier-vscode"
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[markdown]": {
-      "editor.defaultFormatter": "esbenp.prettier-vscode"
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
     "[css]": {
-      "editor.defaultFormatter": "esbenp.prettier-vscode"
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
     },
   },
   "extensions": {
@@ -87,7 +87,7 @@
       "wix.vscode-import-cost",
       "naumovs.color-highlight",
       "antfu.iconify",
-      "yoavbls.pretty-ts-errors"
-    ]
-  }
+      "yoavbls.pretty-ts-errors",
+    ],
+  },
 }

@@ -1,0 +1,79 @@
+{
+  "posts": [
+    {
+      "slug": "tailoring-vs-templates",
+      "title": "Tailoring beats templates. Every time.",
+      "excerpt": "Why a resume rewritten for one job out-performs ten polished templates — and what \"tailored\" actually means in the wild.",
+      "date": "2026-04-22",
+      "readTime": "6 min",
+      "tag": "Strategy",
+      "author": { "name": "Renzoa Editors", "role": "Editorial" },
+      "body": [
+        "Most resume tools optimize the wrong axis. They give you templates — typography choices, color palettes, two-column vs one-column. None of which the recruiter cares about. The recruiter cares about whether your resume answers the job description in front of them.",
+        "Tailoring is the act of pointing your existing experience at the specific role. Same career. Different emphasis. The bullet about 'shipped a design system' becomes the bullet about 'shipped a TypeScript design system used by 40 engineers' when applying to a TypeScript-heavy team.",
+        "We see this play out in our data. Untailored resumes pass ATS at roughly 40%. Tailored resumes — even with the same underlying experience — pass at 98%. That gap is the whole game.",
+        "The mistake is thinking tailoring means lying. It doesn't. It means foregrounding the parts of a real career that match the role, and quieting the parts that don't. Renzoa won't invent experience. It will, however, write down the version of your experience that this particular team needs to read."
+      ]
+    },
+    {
+      "slug": "what-ats-actually-sees",
+      "title": "What an ATS actually sees when it reads your resume.",
+      "excerpt": "A look at the parser pipeline most candidates never see, and the five formatting choices that quietly tank your application.",
+      "date": "2026-04-15",
+      "readTime": "8 min",
+      "tag": "ATS",
+      "author": { "name": "Liam W.", "role": "Backend Engineer @ Renzoa" },
+      "body": [
+        "Applicant Tracking Systems aren't magic. They're parsers. They take a PDF, run text-extraction, normalize fields, and produce a structured record: name, contact, education, work history, skills. Anything that breaks parsing breaks the application.",
+        "Five things break parsing more than anything else. Tables. Multi-column layouts. Images of text. Headers and footers. Custom fonts that don't embed cleanly. We see them on every 'beautifully designed' resume that fails to advance.",
+        "The tradeoff most templates ignore: visual polish vs. parser cleanliness. Recruiters at scale rely on the parsed record, not the PDF render. So the goal isn't a pretty document. The goal is a document whose pretty render and parsed record agree.",
+        "Renzoa runs every export through a real parser before you download it. You see what the bot sees. If something breaks, you see exactly what."
+      ]
+    },
+    {
+      "slug": "12-second-test",
+      "title": "The 12-second test every resume must pass.",
+      "excerpt": "Recruiters spend less time on your resume than on a TikTok. Here's how to pass the skim — without dumbing your career down.",
+      "date": "2026-04-08",
+      "readTime": "5 min",
+      "tag": "Craft",
+      "author": { "name": "Aanya R.", "role": "Product Designer · ex-Stripe" },
+      "body": [
+        "The dirty secret of recruiter screens: most decisions happen in the first twelve seconds. The eye lands on the top of the page, scans the most-recent role, scans titles, scans for one or two anchor metrics, and decides whether to read further.",
+        "This is not a moral judgement. Recruiters look at hundreds of resumes. The system rewards those that signal fit fast. So your job is to make the first twelve seconds carry the weight.",
+        "Practical translation: top-of-page should land your most relevant title, your most relevant metric, and one bullet that proves you've done this exact thing before. Everything else is supporting evidence.",
+        "Tailoring is what makes the first twelve seconds work. If your top role doesn't match the job, no amount of design rescues it."
+      ]
+    },
+    {
+      "slug": "honest-bullets",
+      "title": "Honest bullets out-perform clever ones.",
+      "excerpt": "Why \"led TypeScript migration cutting payment errors 22%\" beats every variation of \"synergized cross-functional initiatives\".",
+      "date": "2026-03-30",
+      "readTime": "4 min",
+      "tag": "Writing",
+      "author": { "name": "Renzoa Editors", "role": "Editorial" },
+      "body": [
+        "There's a school of resume writing that prizes verbs. Spearheaded. Orchestrated. Synergized. The longer the verb, the deeper the experience — supposedly. The data does not agree.",
+        "Bullets that survive recruiter screens share three traits: a real verb, a real metric, and a real outcome. 'Led TypeScript migration across 60K-LOC checkout app, cutting payment errors 22%' is read. 'Spearheaded engineering excellence initiatives' is skimmed past.",
+        "The trick is that honesty is faster to write than embellishment. Once you accept that your job is to describe what actually happened, every bullet becomes a noun-verb-number sentence and the resume writes itself.",
+        "Renzoa's bullet rewriter is built on this principle. We don't add adjectives. We strip them. Then we put the metrics back."
+      ]
+    },
+    {
+      "slug": "renzoa-changelog-q1",
+      "title": "Q1 2026 changelog — what we shipped, what comes next.",
+      "excerpt": "LinkedIn auto-import, the bullet diff, the ATS report, and the road from beta to general availability.",
+      "date": "2026-03-28",
+      "readTime": "3 min",
+      "tag": "Changelog",
+      "author": { "name": "Marcus T.", "role": "Co-founder @ Renzoa" },
+      "body": [
+        "Three months in, four shipped surfaces, and a clear thesis: take everything that costs an hour and make it cost twelve seconds. Q1 was about earning that promise.",
+        "Shipped this quarter: LinkedIn auto-import (one click, structured profile), bullet diff (every rewrite is an accept/reject decision), ATS parser report (real bot, real PDFs), and cover letters and Q&A bundled into the same one-click tailor.",
+        "Next quarter: contenteditable inline editor, react-pdf preview parity, public roadmap, and the first tier of pricing. Beta users keep beta pricing for life — that's a promise.",
+        "If you're reading this, you're early. Thank you. The product gets sharper because the early users keep telling us where it's dull."
+      ]
+    }
+  ]
+}

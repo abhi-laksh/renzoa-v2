@@ -1,0 +1,9 @@
+{
+	"nodes":[
+		{"id":"ed646cc5619a704e","x":565,"y":-33,"width":400,"height":400,"type":"file","file":"templates/architecture.md"},
+		{"id":"a276f9462f276a35","x":0,"y":0,"width":400,"height":400,"type":"file","file":"templates/tool.md"}
+	],
+	"edges":[
+		{"id":"d8f0c53940f4c49a","fromNode":"a276f9462f276a35","fromSide":"right","toNode":"ed646cc5619a704e","toSide":"left"}
+	]
+}

@@ -1,6 +1,13 @@
 ## **MCP Tools: Neo4j Knowledge Graph**
 
-**IMPORTANT: This project is backed by a Neo4j knowledge graph. ALWAYS query the graph BEFORE using Grep/Glob/Read.**
+## ENFORCEMENT
+
+Before EVERY Read/Grep/Glob, you MUST first call mcp**neo4j**read_query.  
+NO exceptions for "I think I know the file." NO "let me check first with Read."
+Violation = wasted user tokens. User tracks this metric.
+
+If graph returns empty, state explicitly: "Graph empty for X, falling back to Read."
+
 The graph is faster, cheaper, and gives structural context (callers, dependencies, test coverage) that file scanning cannot.
 
 ---
