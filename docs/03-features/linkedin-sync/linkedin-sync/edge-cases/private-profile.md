@@ -39,7 +39,7 @@ Persist a stub Resume; user is confused.
 
 ## Test Coverage
 
-Future.
+Covered by [[apps/api/tests/linkedin-sync.e2e.test.ts]] ("private profile → UNPROCESSABLE_CONTENT(422), no resume row").
 
 ## Mitigation / Handling
 
