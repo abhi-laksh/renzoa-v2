@@ -2,10 +2,10 @@
 id: "ec-ai-returns-non-array"
 type: "edge-case"
 name: "AI returns a non-array Q&A blob"
-status: "open"
+status: "covered"
 summary: "Model returns object/string instead of array."
-keywords: ["ai-sdk", "zod"]
-updated: "2026-04-26"
+keywords: ["ai-sdk", "zod", "vitest"]
+updated: "2026-04-29"
 tags: ["edge-case", "interview-qa"]
 ---
 
@@ -40,7 +40,7 @@ Persisting bad shape.
 
 ## Test Coverage
 
-Future.
+[[apps/api/src/features/interview-qa/interview-qa.test.ts]] — case `"ai-returns-non-array → INTERNAL_SERVER_ERROR"`. Adapter throw simulates Zod failure after retry; asserts `INTERNAL_SERVER_ERROR` and no `qa_sets` row.
 
 ## Mitigation / Handling
 

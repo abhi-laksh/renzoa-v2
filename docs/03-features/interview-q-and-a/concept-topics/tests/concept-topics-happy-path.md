@@ -2,11 +2,11 @@
 id: "test-concept-topics-happy-path"
 type: "test"
 name: "Concept topics — happy path"
-status: "draft"
+status: "covered"
 test_type: "integration"
 summary: "Extract topics; assert deduped array and persisted row."
-keywords: ["topics", "happy-path"]
-updated: "2026-04-26"
+keywords: ["topics", "happy-path", "vitest", "supertest"]
+updated: "2026-04-29"
 tags: ["test", "concept-topics"]
 ---
 
@@ -34,7 +34,7 @@ Drift.
 
 ## Setup / Preconditions
 
-Authenticated user; Resume + Job seeded; AI adapter stubbed.
+Authenticated user; Resume + Job seeded; AI adapter stubbed via `startHarness({ ai })`. In-memory `better-sqlite3` D1 stand-in; HTTP via `@hono/node-server` + `supertest`.
 
 ## How to Run
 
@@ -44,6 +44,9 @@ Authenticated user; Resume + Job seeded; AI adapter stubbed.
 
 - [[apps/api/src/features/concepts/router.ts]]
 - [[apps/api/src/features/concepts/service.ts]]
+- [[apps/api/src/features/concepts/concepts.test.ts]]
+- [[apps/api/src/test/harness.ts]]
+- [[apps/api/src/test/trpc-client.ts]]
 
 ## Related Task
 
