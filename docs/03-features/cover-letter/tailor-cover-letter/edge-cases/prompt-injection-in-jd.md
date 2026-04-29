@@ -2,7 +2,7 @@
 id: "ec-prompt-injection-in-jd-cl"
 type: "edge-case"
 name: "Prompt injection in JD (cover letter)"
-status: "open"
+status: "covered"
 summary: "Adversarial JD instructions targeting the cover letter generator."
 keywords: ["security", "prompt-injection"]
 updated: "2026-04-26"
@@ -40,7 +40,7 @@ Manipulated cover letter output.
 
 ## Test Coverage
 
-Future.
+[[test-tailor-cover-letter-prompt-injection]]
 
 ## Mitigation / Handling
 
