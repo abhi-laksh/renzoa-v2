@@ -10,6 +10,7 @@
     "db:migrate": "wrangler d1 migrations apply renzoa-db --remote"
   },
   "dependencies": {
+    "@renzoa/db": "workspace:*",
     "@trpc/server": "^11.0.0",
     "drizzle-orm": "^0.36.4",
     "hono": "^4.12.15",
