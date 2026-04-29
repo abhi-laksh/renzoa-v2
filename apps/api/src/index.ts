@@ -4,6 +4,7 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { errorMiddleware } from "./middleware/error";
 import { appRouter } from "./trpc/router";
 import { createContext, type Env } from "./trpc/context";
+import { queueConsumer } from "./queue/consumer";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -34,4 +35,9 @@ app.all("/trpc/*", async (c) => {
   });
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  async queue(batch: MessageBatch<unknown>, env: Env) {
+    await queueConsumer(batch, env);
+  },
+};

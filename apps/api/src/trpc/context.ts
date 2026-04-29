@@ -3,12 +3,15 @@ import { createDb, type DrizzleD1 } from "../db/client";
 import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
+import { UploadRepository } from "../features/upload/repository";
 import type { User } from "../features/auth/schema";
 import { getCookie } from "hono/cookie";
 
 export interface Env {
   DB: D1Database;
   KV: KVNamespace;
+  FILES: R2Bucket;
+  TASK_QUEUE: Queue<unknown>;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
   GOOGLE_REDIRECT_URI: string;
@@ -26,6 +29,7 @@ export interface AppContext {
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
+  uploadRepo: UploadRepository;
 }
 
 function extractToken(c: HonoContext): string | null {
@@ -40,6 +44,7 @@ export async function createContext(c: HonoContext): Promise<AppContext> {
   const db = createDb(env.DB);
   const kv = createKv(env.KV);
   const authRepo = new AuthRepository(db);
+  const uploadRepo = new UploadRepository(db);
 
   let user: User | null = null;
   const token = extractToken(c);
@@ -52,7 +57,7 @@ export async function createContext(c: HonoContext): Promise<AppContext> {
     }
   }
 
-  return { honoCtx: c, env, db, kv, user, authRepo };
+  return { honoCtx: c, env, db, kv, user, authRepo, uploadRepo };
 }
 
 export type Context = AppContext;
