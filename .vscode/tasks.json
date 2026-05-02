@@ -1,0 +1,101 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "term:auth",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-auth" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:cover-letter",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-cover-letter" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:interview-q-and-a",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-interview-q-and-a" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:jobs",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-jobs" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:linkedin-sync",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-linkedin-sync" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:resume",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-resume" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:upload",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-upload" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:pdf-parser-app",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-pdf-parser-app" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:web-ui",
+      "type": "shell",
+      "command": "exec $SHELL",
+      "options": { "cwd": "/Users/user/Personal/renzoa-v2-web-ui" },
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "term:all",
+      "dependsOn": [
+        "term:auth",
+        "term:cover-letter",
+        "term:interview-q-and-a",
+        "term:jobs",
+        "term:linkedin-sync",
+        "term:resume",
+        "term:upload",
+        "term:pdf-parser-app",
+        "term:web-ui"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
