@@ -1,0 +1,14 @@
+{
+  "name": "@renzoa/db",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./client": "./src/client.ts"
+  },
+  "dependencies": {
+    "@cloudflare/workers-types": "^4.20250109.0",
+    "drizzle-orm": "^0.36.4"
+  }
+}
