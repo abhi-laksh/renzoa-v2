@@ -13,4 +13,8 @@ export class JobsRepository {
       .limit(1);
     return rows[0] ?? null;
   }
+
+  getJobById(userId: string, jobId: string): Promise<JobRow | null> {
+    return this.getById(userId, jobId);
+  }
 }

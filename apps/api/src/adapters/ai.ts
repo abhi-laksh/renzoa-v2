@@ -3,8 +3,9 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { z, type ZodTypeAny } from "zod";
 
 export interface AiAdapterOpts {
-  apiKey: string;
+  apiKey?: string;
   model?: string;
+  ENV?: string;
 }
 
 export interface QaPromptInput {
@@ -23,6 +24,15 @@ export interface TopicsPromptInput {
   systemPrompt: string;
 }
 
+export interface GenerateCoverLetterInput {
+  prompt: string;
+  maxOutputChars?: number;
+}
+
+export interface GenerateCoverLetterOutput {
+  body: string;
+}
+
 export interface AiAdapter {
   generateQaItems<T extends ZodTypeAny>(
     schema: T,
@@ -32,7 +42,10 @@ export interface AiAdapter {
     schema: T,
     input: TopicsPromptInput,
   ): Promise<z.infer<T>>;
+  generateCoverLetter(input: GenerateCoverLetterInput): Promise<GenerateCoverLetterOutput>;
 }
+
+export const DEFAULT_MAX_OUTPUT_CHARS = 8000;
 
 const STRICT_SUFFIX =
   "\n\nIMPORTANT: respond ONLY with the JSON object matching the schema. No markdown, no commentary.";
@@ -65,14 +78,33 @@ function buildTopicsPrompt(input: TopicsPromptInput, strict: boolean): string {
     .join("\n\n");
 }
 
+function stubCoverLetter(maxOutputChars: number): string {
+  return [
+    "Dear Hiring Team,",
+    "",
+    "I am writing to express my interest in the role. My background aligns with the requirements described.",
+    "",
+    "Thank you for your consideration.",
+    "",
+    "Sincerely,",
+    "[Candidate]",
+  ]
+    .join("\n")
+    .slice(0, maxOutputChars);
+}
+
 export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
-  const provider = createOpenAI({ apiKey: opts.apiKey });
-  const model = provider(opts.model ?? "gpt-4o-mini");
+  const hasKey = Boolean(opts.apiKey);
+  const provider = hasKey ? createOpenAI({ apiKey: opts.apiKey! }) : null;
+  const model = provider ? provider(opts.model ?? "gpt-4o-mini") : null;
 
   async function call<T extends ZodTypeAny>(
     schema: T,
     prompt: (strict: boolean) => string,
   ): Promise<z.infer<T>> {
+    if (!model) {
+      throw new Error("OPENAI_API_KEY not configured");
+    }
     try {
       const { object } = await generateObject({ model, schema, prompt: prompt(false) });
       return object;
@@ -85,5 +117,11 @@ export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
   return {
     generateQaItems: (schema, input) => call(schema, (strict) => buildQaPrompt(input, strict)),
     extractTopics: (schema, input) => call(schema, (strict) => buildTopicsPrompt(input, strict)),
+    async generateCoverLetter({ maxOutputChars = DEFAULT_MAX_OUTPUT_CHARS }) {
+      if (opts.ENV === "prod" && !hasKey) {
+        throw new Error("AI adapter not configured for prod — wire real provider before deploy");
+      }
+      return { body: stubCoverLetter(maxOutputChars) };
+    },
   };
 }

@@ -1,8 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import http from "node:http";
-import { AddressInfo } from "node:net";
+import type { AddressInfo } from "node:net";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { serve } from "@hono/node-server";
@@ -13,36 +10,51 @@ import type { KvCache } from "../adapters/kv";
 import type { AiAdapter } from "../adapters/ai";
 import { createApp } from "../app-factory";
 import type { Env } from "../trpc/context";
+import {
+  signSession,
+  verifySession,
+  SESSION_COOKIE_NAME,
+} from "../features/auth/service";
+import { AuthRepository } from "../features/auth/repository";
 import type { User } from "../features/auth/schema";
+import { CREATE_SCHEMA_SQL } from "./sql";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const MIGRATIONS_DIR = path.resolve(__dirname, "../../drizzle");
+const TEST_JWT_SECRET = "test-jwt-secret-please-change";
 
-export function createInMemoryDb(): { sqlite: Database.Database; db: AppDb } {
-  const sqlite = new Database(":memory:");
-  sqlite.pragma("journal_mode = WAL");
-  applyMigrations(sqlite);
-  const db = drizzle(sqlite, { schema }) as unknown as AppDb;
-  return { sqlite, db };
+export interface SeedIds {
+  userId: string;
+  resumeId: string;
+  jobId: string;
+  otherUserId: string;
+  otherResumeId: string;
 }
 
-function applyMigrations(sqlite: Database.Database) {
-  const files = fs
-    .readdirSync(MIGRATIONS_DIR)
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
-  for (const file of files) {
-    const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
-    const statements = sql
-      .split("--> statement-breakpoint")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    for (const stmt of statements) sqlite.exec(stmt);
-  }
+export interface SeedUser {
+  id: string;
+  email: string;
+  name: string | null;
 }
 
-export function createMemoryKv(): KvCache {
+export interface Harness {
+  baseUrl: string;
+  sqlite: Database.Database;
+  db: AppDb;
+  user: SeedUser;
+  resumeId: string;
+  jobId: string;
+  ids: SeedIds;
+  cookie: string;
+  otherCookie: string;
+  setAi(ai: AiAdapter): void;
+  close(): Promise<void>;
+}
+
+export interface HarnessOpts {
+  ai?: AiAdapter;
+  user?: User | null;
+}
+
+function memKv(): KvCache {
   const store = new Map<string, { value: string; expiresAt: number | null }>();
   return {
     async get<T = unknown>(key: string) {
@@ -70,108 +82,133 @@ export function createMemoryKv(): KvCache {
   };
 }
 
-export interface SeedUser {
-  id: string;
-  email: string;
-  name: string;
-}
-
-export interface SeedResult {
-  user: SeedUser;
-  resumeId: string;
-  jobId: string;
-}
-
-export function seed(sqlite: Database.Database): SeedResult {
-  const now = Date.now();
-  const userId = nanoid();
-  const resumeId = nanoid();
-  const jobId = nanoid();
-
-  sqlite
-    .prepare(
-      `INSERT INTO users (id, google_sub, email, name, picture, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(userId, `google-${userId}`, "tester@example.com", "Tester", null, now, now);
-
-  sqlite
-    .prepare(
-      `INSERT INTO resumes (id, user_id, source, content, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
-    )
-    .run(
-      resumeId,
-      userId,
-      "pdf",
-      JSON.stringify({ basics: { name: "Tester" }, skills: ["typescript", "react"] }),
-      now,
-    );
-
-  sqlite
-    .prepare(
-      `INSERT INTO jobs (id, user_id, title, company, description, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    )
-    .run(jobId, userId, "Senior Engineer", "ACME", "Build distributed systems with TypeScript.", now);
-
+function buildEnv(): Env {
   return {
-    user: { id: userId, email: "tester@example.com", name: "Tester" },
-    resumeId,
-    jobId,
-  };
-}
-
-export interface HarnessOpts {
-  ai?: AiAdapter;
-  user?: User | null;
-}
-
-export interface Harness {
-  baseUrl: string;
-  sqlite: Database.Database;
-  db: AppDb;
-  user: SeedUser;
-  resumeId: string;
-  jobId: string;
-  close: () => Promise<void>;
-}
-
-export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
-  const { sqlite, db } = createInMemoryDb();
-  const seeded = seed(sqlite);
-
-  const env: Env = {
     DB: undefined as unknown as D1Database,
     KV: undefined as unknown as KVNamespace,
-    GOOGLE_CLIENT_ID: "",
-    GOOGLE_CLIENT_SECRET: "",
-    GOOGLE_REDIRECT_URI: "",
-    JWT_SECRET: "test-secret",
-    WEB_ORIGIN: "http://localhost:3000",
+    GOOGLE_CLIENT_ID: "test-client",
+    GOOGLE_CLIENT_SECRET: "test-secret",
+    GOOGLE_REDIRECT_URI: "http://localhost/callback",
+    JWT_SECRET: TEST_JWT_SECRET,
+    WEB_ORIGIN: "http://localhost",
     COOKIE_DOMAIN: "",
     ENV: "test",
     LOG_LEVEL: "silent",
   };
+}
 
-  const kv = createMemoryKv();
-  const aiFactory = opts.ai
-    ? () => opts.ai!
-    : () => {
-        throw new Error("AI adapter not provided in harness");
-      };
+function stubAi(): AiAdapter {
+  return {
+    async generateQaItems() {
+      throw new Error("AI adapter not provided in harness");
+    },
+    async extractTopics() {
+      throw new Error("AI adapter not provided in harness");
+    },
+    async generateCoverLetter() {
+      return { body: "stub" };
+    },
+  };
+}
+
+export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
+  const sqlite = new Database(":memory:");
+  sqlite.exec(CREATE_SCHEMA_SQL);
+  const db = drizzle(sqlite, { schema }) as unknown as AppDb;
+
+  const now = Date.now();
+  const userId = nanoid();
+  const otherUserId = nanoid();
+  const resumeId = nanoid();
+  const otherResumeId = nanoid();
+  const jobId = nanoid();
+
+  await db.insert(schema.users).values([
+    {
+      id: userId,
+      googleSub: `sub-${userId}`,
+      email: "test@example.com",
+      name: "Test User",
+      picture: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: otherUserId,
+      googleSub: `sub-${otherUserId}`,
+      email: "other@example.com",
+      name: "Other User",
+      picture: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+
+  await db.insert(schema.resumes).values([
+    {
+      id: resumeId,
+      userId,
+      title: "SWE Resume",
+      content: { skills: ["ts", "node"], experience: [{ company: "X", years: 3 }] },
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: otherResumeId,
+      userId: otherUserId,
+      title: "Other Resume",
+      content: { skills: ["py"] },
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+
+  await db.insert(schema.jobs).values({
+    id: jobId,
+    userId,
+    title: "Senior Engineer",
+    company: "Acme",
+    description: "Build cool stuff with TypeScript and Node.",
+    sourceUrl: null,
+    createdAt: now,
+  });
+
+  const env = buildEnv();
+  const kv = memKv();
+  const authRepo = new AuthRepository(db);
+  const userRow = await authRepo.findById(userId);
+  const otherUserRow = await authRepo.findById(otherUserId);
+  if (!userRow || !otherUserRow) throw new Error("Seed users not found");
+
+  const sessionToken = await signSession(userRow as User, TEST_JWT_SECRET);
+  const otherSessionToken = await signSession(otherUserRow as User, TEST_JWT_SECRET);
+
+  let currentAi: AiAdapter = opts.ai ?? stubAi();
+
+  const seededUser: User = {
+    id: userRow.id,
+    email: userRow.email,
+    name: userRow.name,
+    picture: userRow.picture,
+  } as User;
+
+  async function resolveUser(token: string | null): Promise<User | null> {
+    if (opts.user === null) return null;
+    if (opts.user) return opts.user;
+    if (!token) return null;
+    try {
+      const payload = await verifySession(token, TEST_JWT_SECRET);
+      return authRepo.findById(payload.sub);
+    } catch {
+      return seededUser;
+    }
+  }
 
   const app = createApp({
     db,
     kv,
-    aiFactory,
-    resolveUser: async (token) => {
-      if (opts.user === null) return null;
-      if (opts.user) return opts.user;
-      if (!token) return null;
-      // Default: treat any non-empty token as the seeded user.
-      return { id: seeded.user.id, email: seeded.user.email, name: seeded.user.name, picture: null };
-    },
+    aiFactory: () => currentAi,
+    resolveUser,
   });
 
   const server = await new Promise<http.Server>((resolve) => {
@@ -191,13 +228,20 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
     baseUrl,
     sqlite,
     db,
-    user: seeded.user,
-    resumeId: seeded.resumeId,
-    jobId: seeded.jobId,
-    close: () =>
-      new Promise<void>((resolve, reject) => {
+    user: { id: userId, email: "test@example.com", name: "Test User" },
+    resumeId,
+    jobId,
+    ids: { userId, resumeId, jobId, otherUserId, otherResumeId },
+    cookie: `${SESSION_COOKIE_NAME}=${sessionToken}`,
+    otherCookie: `${SESSION_COOKIE_NAME}=${otherSessionToken}`,
+    setAi(ai) {
+      currentAi = ai;
+    },
+    close() {
+      return new Promise<void>((resolve, reject) => {
         server.close((err) => (err ? reject(err) : resolve()));
         sqlite.close();
-      }),
+      });
+    },
   };
 }

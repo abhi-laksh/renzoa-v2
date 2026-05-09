@@ -1,10 +1,10 @@
 import type { Context as HonoContext } from "hono";
+import { getCookie } from "hono/cookie";
 import { createDb, type AppDb } from "../db/client";
 import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
 import type { User } from "../features/auth/schema";
-import { getCookie } from "hono/cookie";
 import { createAiAdapter, type AiAdapter } from "../adapters/ai";
 
 export interface Env {
@@ -29,6 +29,7 @@ export interface AppContext {
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
+  ai: AiAdapter;
   aiFactory: () => AiAdapter;
 }
 
@@ -37,6 +38,7 @@ export type Context = AppContext;
 export interface ContextOverrides {
   db?: AppDb;
   kv?: KvCache;
+  ai?: AiAdapter;
   aiFactory?: () => AiAdapter;
   resolveUser?: (token: string | null) => Promise<User | null>;
 }
@@ -49,12 +51,12 @@ function extractToken(c: HonoContext): string | null {
 }
 
 function defaultAiFactory(env: Env): () => AiAdapter {
-  return () => {
-    if (!env.OPENAI_API_KEY) {
-      throw new Error("OPENAI_API_KEY not configured");
-    }
-    return createAiAdapter({ apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL });
-  };
+  return () =>
+    createAiAdapter({
+      apiKey: env.OPENAI_API_KEY,
+      model: env.OPENAI_MODEL,
+      ENV: env.ENV,
+    });
 }
 
 export function createContextFactory(overrides: ContextOverrides = {}) {
@@ -77,6 +79,9 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       }
     }
 
+    const aiFactory = overrides.aiFactory ?? defaultAiFactory(env);
+    const ai = overrides.ai ?? aiFactory();
+
     return {
       honoCtx: c,
       env,
@@ -84,7 +89,8 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       kv,
       user,
       authRepo,
-      aiFactory: overrides.aiFactory ?? defaultAiFactory(env),
+      ai,
+      aiFactory,
     };
   };
 }
