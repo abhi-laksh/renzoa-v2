@@ -4,6 +4,7 @@ import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
 import type { User } from "../features/auth/schema";
+import type { AiAdapter } from "../adapters/ai";
 import { getCookie } from "hono/cookie";
 
 export interface Env {
@@ -27,6 +28,7 @@ export interface AppContext {
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
+  ai?: AiAdapter;
 }
 
 function extractToken(c: HonoContext): string | null {

@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pdf-parser",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ENV": "dev",
+    "AI_MODEL": "gpt-4o-mini"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "REPLACE_ME_KV_ID"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "renzoa-db",
+      "database_id": "REPLACE_ME_D1_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "renzoa-uploads",
+      "bucket_id": "REPLACE_ME_R2_ID"
+    }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "pdf-parse-queue",
+        "max_batch_size": 10,
+        "max_batch_timeout": 30,
+        "max_retries": 3,
+        "dead_letter_queue": "pdf-parse-dlq"
+      }
+    ]
+  }
+  // secrets (set via `wrangler secret put`):
+  //   OPENAI_API_KEY
+}

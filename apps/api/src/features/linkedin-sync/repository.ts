@@ -14,8 +14,8 @@ export async function urlHash(url: string): Promise<string> {
   return sha256Hex(url);
 }
 
-export function syntheticUploadIdFromHash(hash: string): string {
-  return `linkedin:${hash}`;
+export function syntheticUploadIdFromHash(hash: string, userId: string): string {
+  return `linkedin:${userId}:${hash}`;
 }
 
 export function cacheKeyFromHash(hash: string): string {

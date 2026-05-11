@@ -73,8 +73,8 @@ export async function syncLinkedIn(url: string, deps: SyncDeps): Promise<SyncRes
     });
   }
 
-  const uploadId = syntheticUploadIdFromHash(hash);
-  const row = await deps.resumeRepo.upsert(deps.userId, uploadId, resumeJson, "linkedin");
+  const uploadId = syntheticUploadIdFromHash(hash, deps.userId);
+  const row = await deps.resumeRepo.upsert(deps.userId, uploadId, resumeJson);
 
   return { resumeId: row.id, cached };
 }
