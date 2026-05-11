@@ -2,11 +2,11 @@
 id: "test-linkedin-sync-happy-path"
 type: "test"
 name: "LinkedIn sync — happy path (cache miss)"
-status: "draft"
+status: "implemented"
 test_type: "integration"
 summary: "Valid URL, cache miss → Apify mock → normalise → resumes row + canonical Resume returned."
 keywords: ["linkedin", "happy-path"]
-updated: "2026-04-26"
+updated: "2026-04-29"
 tags: ["test", "linkedin-sync"]
 ---
 
@@ -39,7 +39,9 @@ Authenticated user; Apify adapter stubbed; KV mock.
 
 ## How to Run
 
-`pnpm --filter api test -- features/linkedin-sync`
+`pnpm --filter api test`
+
+Implemented in [[apps/api/tests/linkedin-sync.e2e.test.ts]] (vitest + supertest + @hono/node-server, in-memory better-sqlite3 D1, fake KV, mocked Apify fetch).
 
 ## Related Code
 

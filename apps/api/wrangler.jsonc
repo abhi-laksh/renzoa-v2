@@ -3,7 +3,6 @@
   "name": "api",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-27",
-  "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "ENV": "dev",
     "LOG_LEVEL": "debug",

@@ -39,7 +39,7 @@ Apify run runs and burns budget on a doomed scrape.
 
 ## Test Coverage
 
-Future.
+Covered by [[apps/api/tests/linkedin-url.test.ts]] (regex unit) and [[apps/api/tests/linkedin-sync.e2e.test.ts]] ("rejects non-profile URL with BAD_REQUEST").
 
 ## Mitigation / Handling
 
