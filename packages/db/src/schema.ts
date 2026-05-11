@@ -41,7 +41,9 @@ export const resumes = sqliteTable(
   "resumes",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
     uploadId: text("upload_id"),
     json: text("json"),
     parseStatus: text("parse_status", { enum: ["complete", "partial"] }),
@@ -60,7 +62,9 @@ export const jobs = sqliteTable(
   "jobs",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     company: text("company"),
     description: text("description").notNull(),
@@ -68,7 +72,7 @@ export const jobs = sqliteTable(
     createdAt: integer("created_at").notNull(),
   },
   (t) => ({
-    userIdx: index("jobs_user_idx").on(t.userId),
+    userCreatedIdx: index("jobs_user_created_idx").on(t.userId, t.createdAt),
   }),
 );
 
@@ -76,9 +80,15 @@ export const coverLetters = sqliteTable(
   "cover_letters",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    resumeId: text("resume_id").notNull(),
-    jobId: text("job_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resumeId: text("resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
     tone: text("tone").notNull(),
     strategy: text("strategy").notNull(),
     body: text("body").notNull(),
@@ -96,9 +106,15 @@ export const qaSets = sqliteTable(
   "qa_sets",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    resumeId: text("resume_id").notNull(),
-    jobId: text("job_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resumeId: text("resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
     strategy: text("strategy").notNull(),
     items: text("items", { mode: "json" }).notNull(),
     createdAt: integer("created_at").notNull(),
@@ -113,9 +129,15 @@ export const topicSets = sqliteTable(
   "topic_sets",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    resumeId: text("resume_id").notNull(),
-    jobId: text("job_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resumeId: text("resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
     strategy: text("strategy").notNull(),
     topics: text("topics", { mode: "json" }).notNull(),
     createdAt: integer("created_at").notNull(),

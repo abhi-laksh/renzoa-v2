@@ -1,16 +1,18 @@
 import { router } from "./trpc";
 import { authRouter } from "../features/auth/router";
-import { interviewQaRouter } from "../features/interview-qa/router";
-import { conceptsRouter } from "../features/concepts/router";
+import { jobsRouter } from "../features/jobs/router";
 import { tailorRouter } from "../features/tailor/router";
 import { coverLetterRouter } from "../features/cover-letter/router";
+import { interviewQaRouter } from "../features/interview-qa/router";
+import { conceptsRouter } from "../features/concepts/router";
 
 export const appRouter = router({
   auth: authRouter,
-  interviewQa: interviewQaRouter,
-  concepts: conceptsRouter,
+  jobs: jobsRouter,
   tailor: tailorRouter,
   coverLetter: coverLetterRouter,
+  interviewQa: interviewQaRouter,
+  concepts: conceptsRouter,
 });
 
 export type AppRouter = typeof appRouter;

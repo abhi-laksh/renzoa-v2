@@ -49,7 +49,7 @@ CREATE TABLE jobs (
   source_url TEXT,
   created_at INTEGER NOT NULL
 );
-CREATE INDEX jobs_user_idx ON jobs(user_id);
+CREATE INDEX jobs_user_created_idx ON jobs(user_id, created_at);
 
 CREATE TABLE cover_letters (
   id TEXT PRIMARY KEY,
@@ -68,9 +68,9 @@ CREATE INDEX cover_letters_job_idx ON cover_letters(job_id);
 
 CREATE TABLE qa_sets (
   id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  resume_id TEXT NOT NULL,
-  job_id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  resume_id TEXT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
   strategy TEXT NOT NULL,
   items TEXT NOT NULL,
   created_at INTEGER NOT NULL
@@ -80,9 +80,9 @@ CREATE INDEX qa_sets_pair_idx ON qa_sets(resume_id, job_id);
 
 CREATE TABLE topic_sets (
   id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  resume_id TEXT NOT NULL,
-  job_id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  resume_id TEXT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
   strategy TEXT NOT NULL,
   topics TEXT NOT NULL,
   created_at INTEGER NOT NULL

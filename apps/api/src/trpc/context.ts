@@ -4,6 +4,8 @@ import { createDb, type AppDb } from "../db/client";
 import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
+import { JobsRepository } from "../features/jobs/repository";
+import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
 import { createAiAdapter, type AiAdapter } from "../adapters/ai";
 
@@ -20,6 +22,7 @@ export interface Env {
   LOG_LEVEL: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL?: string;
+  MAX_JD_BYTES?: string;
 }
 
 export interface AppContext {
@@ -29,6 +32,8 @@ export interface AppContext {
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
+  jobsRepo: JobsRepository;
+  artifactsRepo: ArtifactsRepository;
   ai: AiAdapter;
   aiFactory: () => AiAdapter;
 }
@@ -65,6 +70,8 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
     const db = overrides.db ?? createDb(env.DB);
     const kv = overrides.kv ?? createKv(env.KV);
     const authRepo = new AuthRepository(db);
+    const jobsRepo = new JobsRepository(db);
+    const artifactsRepo = new ArtifactsRepository(db);
 
     const token = extractToken(c);
     let user: User | null = null;
@@ -89,6 +96,8 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       kv,
       user,
       authRepo,
+      jobsRepo,
+      artifactsRepo,
       ai,
       aiFactory,
     };
