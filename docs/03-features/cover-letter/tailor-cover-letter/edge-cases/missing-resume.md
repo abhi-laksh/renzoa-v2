@@ -2,7 +2,7 @@
 id: "ec-missing-resume"
 type: "edge-case"
 name: "Missing source resume"
-status: "open"
+status: "covered"
 summary: "`resumeId` does not belong to the user (or has been deleted)."
 keywords: ["resume", "not-found"]
 updated: "2026-04-26"
@@ -40,7 +40,7 @@ Stale client state; cross-user id guess.
 
 ## Test Coverage
 
-Future.
+[[test-tailor-cover-letter-missing-resume]]
 
 ## Mitigation / Handling
 

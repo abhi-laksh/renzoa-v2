@@ -47,10 +47,9 @@ export async function listJobs(
   const items: JobSummary[] = page.items.map((r) => ({
     id: r.id,
     title: r.title,
-    company: r.company,
-    url: r.url,
+    company: r.company ?? "",
+    url: r.sourceUrl,
     createdAt: r.createdAt,
-    updatedAt: r.updatedAt,
   }));
   return { items, nextCursor: page.nextCursor };
 }

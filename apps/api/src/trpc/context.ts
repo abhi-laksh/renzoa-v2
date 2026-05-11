@@ -6,6 +6,7 @@ import { AuthRepository } from "../features/auth/repository";
 import { JobsRepository } from "../features/jobs/repository";
 import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
+import type { AiAdapter } from "../adapters/ai";
 import { getCookie } from "hono/cookie";
 
 export interface Env {
@@ -31,6 +32,7 @@ export interface AppContext {
   authRepo: AuthRepository;
   jobsRepo: JobsRepository;
   artifactsRepo: ArtifactsRepository;
+  ai?: AiAdapter;
 }
 
 function extractToken(c: HonoContext): string | null {

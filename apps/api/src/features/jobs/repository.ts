@@ -22,11 +22,10 @@ function rowToJob(row: JobRow): Job {
     id: row.id,
     userId: row.userId,
     title: row.title,
-    company: row.company,
-    jdText: row.jdText,
-    url: row.url,
+    company: row.company ?? "",
+    jdText: row.description,
+    url: row.sourceUrl,
     createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
   };
 }
 
@@ -58,10 +57,9 @@ export class JobsRepository {
         userId: input.userId,
         title: input.title,
         company: input.company,
-        jdText: input.jdText,
-        url: input.url ?? null,
+        description: input.jdText,
+        sourceUrl: input.url ?? null,
         createdAt: now,
-        updatedAt: now,
       })
       .returning();
     return rowToJob(row);
@@ -99,12 +97,17 @@ export class JobsRepository {
   }
 
   async findById(userId: string, jobId: string): Promise<Job | null> {
+    const row = await this.getJobById(userId, jobId);
+    return row ? rowToJob(row) : null;
+  }
+
+  async getJobById(userId: string, jobId: string): Promise<JobRow | null> {
     const rows = await this.db
       .select()
       .from(jobs)
       .where(and(eq(jobs.userId, userId), eq(jobs.id, jobId)))
       .limit(1);
-    return rows[0] ? rowToJob(rows[0]) : null;
+    return rows[0] ?? null;
   }
 
   async delete(userId: string, jobId: string): Promise<boolean> {

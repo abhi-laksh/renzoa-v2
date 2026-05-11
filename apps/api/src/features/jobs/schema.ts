@@ -42,7 +42,6 @@ export const jobSchema = z.object({
   jdText: z.string(),
   url: z.string().nullable(),
   createdAt: z.number(),
-  updatedAt: z.number(),
 });
 
 export const jobSummarySchema = jobSchema.omit({ jdText: true, userId: true });
