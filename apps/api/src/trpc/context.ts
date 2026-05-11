@@ -3,6 +3,8 @@ import { createDb, type DrizzleD1 } from "../db/client";
 import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
+import { JobsRepository } from "../features/jobs/repository";
+import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
 import type { AiAdapter } from "../adapters/ai";
 import { getCookie } from "hono/cookie";
@@ -19,6 +21,7 @@ export interface Env {
   ENV: string;
   LOG_LEVEL: string;
   APIFY_TOKEN: string;
+  MAX_JD_BYTES?: string;
 }
 
 export interface AppContext {
@@ -28,6 +31,8 @@ export interface AppContext {
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
+  jobsRepo: JobsRepository;
+  artifactsRepo: ArtifactsRepository;
   ai?: AiAdapter;
 }
 
@@ -49,6 +54,8 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
     const db = overrides.db ?? createDb(env.DB);
     const kv = overrides.kv ?? createKv(env.KV);
     const authRepo = new AuthRepository(db);
+    const jobsRepo = new JobsRepository(db);
+    const artifactsRepo = new ArtifactsRepository(db);
 
     let user: User | null = null;
     const token = extractToken(c);
@@ -61,7 +68,7 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       }
     }
 
-    return { honoCtx: c, env, db, kv, user, authRepo };
+    return { honoCtx: c, env, db, kv, user, authRepo, jobsRepo, artifactsRepo };
   };
 }
 

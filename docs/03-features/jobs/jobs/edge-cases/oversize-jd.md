@@ -2,7 +2,7 @@
 id: "ec-oversize-jd"
 type: "edge-case"
 name: "Oversize JD text"
-status: "open"
+status: "covered"
 summary: "JD exceeds the configured size cap (default 32 KB)."
 keywords: ["jd", "size"]
 updated: "2026-04-26"
@@ -44,7 +44,9 @@ Downstream features either fail late or burn unbounded LLM tokens.
 
 ## Mitigation / Handling
 
-Zod `.max(MAX_JD_BYTES)` and a server-side recheck.
+- Zod `.refine` checks UTF-8 byte length (not UTF-16 char length) against `DEFAULT_MAX_JD_BYTES` in [[apps/api/src/features/jobs/schema.ts]].
+- Service layer rechecks against env-configurable `MAX_JD_BYTES` via `TextEncoder().encode().byteLength` in [[apps/api/src/features/jobs/service.ts]].
+- Both paths covered in [[test-jobs-crud-happy-path]] (ASCII oversize and emoji-heavy oversize).
 
 ## Notes
 
