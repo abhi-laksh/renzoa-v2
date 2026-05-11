@@ -99,7 +99,11 @@ Out:
 - Returns `{ coverLetterId, body }` for valid input.
 - `cover_letters` row persisted with FKs.
 - Missing resume → typed `NOT_FOUND` (see [[ec-missing-resume]]).
-- Test [[test-tailor-cover-letter-happy-path]] passes.
+- Tests pass:
+  - [[test-tailor-cover-letter-happy-path]]
+  - [[test-tailor-cover-letter-missing-resume]]
+  - [[test-tailor-cover-letter-prompt-injection]]
+  - [[test-coverletter-list-get-update]]
 
 ---
 

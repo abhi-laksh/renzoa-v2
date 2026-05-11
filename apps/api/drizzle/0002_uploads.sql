@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS `uploads` (
   `file_name` text NOT NULL,
   `file_size_bytes` integer NOT NULL,
   `status` text NOT NULL,
+  `error_message` text,
   `created_at` integer NOT NULL,
   `updated_at` integer NOT NULL,
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,

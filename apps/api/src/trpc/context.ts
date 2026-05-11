@@ -4,7 +4,10 @@ import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
 import { UploadRepository } from "../features/upload/repository";
+import { JobsRepository } from "../features/jobs/repository";
+import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
+import type { AiAdapter } from "../adapters/ai";
 import { getCookie } from "hono/cookie";
 
 export interface Env {
@@ -20,6 +23,7 @@ export interface Env {
   COOKIE_DOMAIN: string;
   ENV: string;
   LOG_LEVEL: string;
+  MAX_JD_BYTES?: string;
 }
 
 export interface AppContext {
@@ -30,6 +34,9 @@ export interface AppContext {
   user: User | null;
   authRepo: AuthRepository;
   uploadRepo: UploadRepository;
+  jobsRepo: JobsRepository;
+  artifactsRepo: ArtifactsRepository;
+  ai?: AiAdapter;
 }
 
 function extractToken(c: HonoContext): string | null {
@@ -45,6 +52,8 @@ export async function createContext(c: HonoContext): Promise<AppContext> {
   const kv = createKv(env.KV);
   const authRepo = new AuthRepository(db);
   const uploadRepo = new UploadRepository(db);
+  const jobsRepo = new JobsRepository(db);
+  const artifactsRepo = new ArtifactsRepository(db);
 
   let user: User | null = null;
   const token = extractToken(c);
@@ -57,7 +66,17 @@ export async function createContext(c: HonoContext): Promise<AppContext> {
     }
   }
 
-  return { honoCtx: c, env, db, kv, user, authRepo, uploadRepo };
+  return {
+    honoCtx: c,
+    env,
+    db,
+    kv,
+    user,
+    authRepo,
+    uploadRepo,
+    jobsRepo,
+    artifactsRepo,
+  };
 }
 
 export type Context = AppContext;
