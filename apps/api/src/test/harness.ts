@@ -89,6 +89,8 @@ export async function startHarness(): Promise<Harness> {
   const otherUserId = nanoid();
   const resumeId = nanoid();
   const otherResumeId = nanoid();
+  const uploadId = nanoid();
+  const otherUploadId = nanoid();
   const jobId = nanoid();
 
   await db.insert(schema.users).values([
@@ -112,20 +114,47 @@ export async function startHarness(): Promise<Harness> {
     },
   ]);
 
+  await db.insert(schema.uploads).values([
+    {
+      id: uploadId,
+      userId,
+      r2Key: `uploads/${userId}/${uploadId}.pdf`,
+      filename: "resume.pdf",
+      mimeType: "application/pdf",
+      status: "parsed",
+      errorMessage: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: otherUploadId,
+      userId: otherUserId,
+      r2Key: `uploads/${otherUserId}/${otherUploadId}.pdf`,
+      filename: "other.pdf",
+      mimeType: "application/pdf",
+      status: "parsed",
+      errorMessage: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+
   await db.insert(schema.resumes).values([
     {
       id: resumeId,
       userId,
-      title: "SWE Resume",
-      content: { skills: ["ts", "node"], experience: [{ company: "X", years: 3 }] },
+      uploadId,
+      json: JSON.stringify({ skills: ["ts", "node"], experience: [{ company: "X", years: 3 }] }),
+      parseStatus: "complete",
       createdAt: now,
       updatedAt: now,
     },
     {
       id: otherResumeId,
       userId: otherUserId,
-      title: "Other Resume",
-      content: { skills: ["py"] },
+      uploadId: otherUploadId,
+      json: JSON.stringify({ skills: ["py"] }),
+      parseStatus: "complete",
       createdAt: now,
       updatedAt: now,
     },

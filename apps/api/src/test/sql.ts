@@ -13,15 +13,30 @@ CREATE TABLE users (
 CREATE UNIQUE INDEX users_google_sub_unique ON users(google_sub);
 CREATE INDEX users_email_idx ON users(email);
 
-CREATE TABLE resumes (
+CREATE TABLE uploads (
   id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  title TEXT,
-  content TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  r2_key TEXT NOT NULL,
+  filename TEXT,
+  mime_type TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  error_message TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
-CREATE INDEX resumes_user_idx ON resumes(user_id);
+CREATE INDEX uploads_user_id_idx ON uploads(user_id);
+
+CREATE TABLE resumes (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  upload_id TEXT NOT NULL,
+  json TEXT NOT NULL,
+  parse_status TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX resumes_user_id_idx ON resumes(user_id);
+CREATE UNIQUE INDEX resumes_upload_id_unique ON resumes(upload_id);
 
 CREATE TABLE jobs (
   id TEXT PRIMARY KEY,
