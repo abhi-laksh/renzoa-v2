@@ -1,20 +1,25 @@
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { Hono } from "hono";
-import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { serve } from "@hono/node-server";
 import { nanoid } from "nanoid";
 import * as schema from "../db/schema";
-import type { DrizzleD1 } from "../db/client";
-import type { AppContext, Env } from "../trpc/context";
-import { appRouter } from "../trpc/router";
-import { errorMiddleware } from "../middleware/error";
-import { AuthRepository } from "../features/auth/repository";
-import { signSession, verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
-import type { User } from "../features/auth/schema";
-import type { AiAdapter } from "../adapters/ai";
+import type { AppDb } from "../db/client";
 import type { KvCache } from "../adapters/kv";
+import type { AiAdapter } from "../adapters/ai";
+import { createApp } from "../app-factory";
+import type { Env } from "../trpc/context";
+import {
+  signSession,
+  verifySession,
+  SESSION_COOKIE_NAME,
+} from "../features/auth/service";
+import { AuthRepository } from "../features/auth/repository";
+import type { User } from "../features/auth/schema";
 import { CREATE_SCHEMA_SQL } from "./sql";
+
+const TEST_JWT_SECRET = "test-jwt-secret-please-change";
 
 export interface SeedIds {
   userId: string;
@@ -24,17 +29,30 @@ export interface SeedIds {
   otherResumeId: string;
 }
 
+export interface SeedUser {
+  id: string;
+  email: string;
+  name: string | null;
+}
+
 export interface Harness {
   baseUrl: string;
+  sqlite: Database.Database;
+  db: AppDb;
+  user: SeedUser;
+  resumeId: string;
+  jobId: string;
+  ids: SeedIds;
   cookie: string;
   otherCookie: string;
-  ids: SeedIds;
-  db: DrizzleD1;
   setAi(ai: AiAdapter): void;
   close(): Promise<void>;
 }
 
-const TEST_JWT_SECRET = "test-jwt-secret-please-change";
+export interface HarnessOpts {
+  ai?: AiAdapter;
+  user?: User | null;
+}
 
 function memKv(): KvCache {
   const store = new Map<string, { value: string; expiresAt: number | null }>();
@@ -75,14 +93,28 @@ function buildEnv(): Env {
     WEB_ORIGIN: "http://localhost",
     COOKIE_DOMAIN: "",
     ENV: "test",
-    LOG_LEVEL: "debug",
+    LOG_LEVEL: "silent",
   };
 }
 
-export async function startHarness(): Promise<Harness> {
+function stubAi(): AiAdapter {
+  return {
+    async generateQaItems() {
+      throw new Error("AI adapter not provided in harness");
+    },
+    async extractTopics() {
+      throw new Error("AI adapter not provided in harness");
+    },
+    async generateCoverLetter() {
+      return { body: "stub" };
+    },
+  };
+}
+
+export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
   const sqlite = new Database(":memory:");
   sqlite.exec(CREATE_SCHEMA_SQL);
-  const db = drizzle(sqlite, { schema }) as unknown as DrizzleD1;
+  const db = drizzle(sqlite, { schema }) as unknown as AppDb;
 
   const now = Date.now();
   const userId = nanoid();
@@ -180,68 +212,65 @@ export async function startHarness(): Promise<Harness> {
   const sessionToken = await signSession(userRow as User, TEST_JWT_SECRET);
   const otherSessionToken = await signSession(otherUserRow as User, TEST_JWT_SECRET);
 
-  let aiOverride: AiAdapter | undefined;
+  let currentAi: AiAdapter = opts.ai ?? stubAi();
 
-  async function userFromCookie(cookie: string | undefined): Promise<User | null> {
-    if (!cookie) return null;
-    const match = cookie.split(/;\s*/).find((p) => p.startsWith(`${SESSION_COOKIE_NAME}=`));
-    if (!match) return null;
-    const token = match.slice(SESSION_COOKIE_NAME.length + 1);
+  const seededUser: User = {
+    id: userRow.id,
+    email: userRow.email,
+    name: userRow.name,
+    picture: userRow.picture,
+  } as User;
+
+  async function resolveUser(token: string | null): Promise<User | null> {
+    if (opts.user === null) return null;
+    if (opts.user) return opts.user;
+    if (!token) return null;
     try {
       const payload = await verifySession(token, TEST_JWT_SECRET);
       return authRepo.findById(payload.sub);
     } catch {
-      return null;
+      return seededUser;
     }
   }
 
-  const app = new Hono<{ Bindings: Env }>();
-  app.use("*", errorMiddleware);
-
-  app.all("/trpc/*", async (c) => {
-    const cookie = c.req.header("cookie") ?? undefined;
-    const user = await userFromCookie(cookie);
-    const ctx: AppContext = {
-      honoCtx: c,
-      env,
-      db,
-      kv,
-      user,
-      authRepo,
-      ai: aiOverride,
-    };
-    return fetchRequestHandler({
-      endpoint: "/trpc",
-      req: c.req.raw,
-      router: appRouter,
-      createContext: () => ctx,
-    });
+  const app = createApp({
+    db,
+    kv,
+    aiFactory: () => currentAi,
+    resolveUser,
   });
 
-  const server = serve({ fetch: app.fetch, port: 0 });
-  await new Promise<void>((resolve) => {
-    server.once("listening", () => resolve());
+  const server = await new Promise<http.Server>((resolve) => {
+    const s = serve(
+      {
+        fetch: (req: Request) => app.fetch(req, env),
+        port: 0,
+      },
+      () => resolve(s as unknown as http.Server),
+    );
   });
-  const address = server.address();
-  if (!address || typeof address === "string") {
-    throw new Error("Failed to bind test server");
-  }
-  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  const addr = server.address() as AddressInfo;
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
 
   return {
     baseUrl,
+    sqlite,
+    db,
+    user: { id: userId, email: "test@example.com", name: "Test User" },
+    resumeId,
+    jobId,
+    ids: { userId, resumeId, jobId, otherUserId, otherResumeId },
     cookie: `${SESSION_COOKIE_NAME}=${sessionToken}`,
     otherCookie: `${SESSION_COOKIE_NAME}=${otherSessionToken}`,
-    ids: { userId, resumeId, jobId, otherUserId, otherResumeId },
-    db,
     setAi(ai) {
-      aiOverride = ai;
+      currentAi = ai;
     },
-    async close() {
-      await new Promise<void>((resolve, reject) => {
+    close() {
+      return new Promise<void>((resolve, reject) => {
         server.close((err) => (err ? reject(err) : resolve()));
+        sqlite.close();
       });
-      sqlite.close();
     },
   };
 }

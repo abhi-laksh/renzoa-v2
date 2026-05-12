@@ -5,6 +5,8 @@ import { linkedinRouter } from "../features/linkedin-sync/router";
 import { jobsRouter } from "../features/jobs/router";
 import { tailorRouter } from "../features/tailor/router";
 import { coverLetterRouter } from "../features/cover-letter/router";
+import { interviewQaRouter } from "../features/interview-qa/router";
+import { conceptsRouter } from "../features/concepts/router";
 
 export const appRouter = router({
   auth: authRouter,
@@ -13,6 +15,8 @@ export const appRouter = router({
   jobs: jobsRouter,
   tailor: tailorRouter,
   coverLetter: coverLetterRouter,
+  interviewQa: interviewQaRouter,
+  concepts: conceptsRouter,
 });
 
 export type AppRouter = typeof appRouter;

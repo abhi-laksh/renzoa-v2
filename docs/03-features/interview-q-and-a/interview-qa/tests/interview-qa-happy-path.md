@@ -2,11 +2,11 @@
 id: "test-interview-qa-happy-path"
 type: "test"
 name: "Interview Q&A — happy path"
-status: "draft"
+status: "covered"
 test_type: "integration"
 summary: "Generate Q&A; assert qa_sets row + N items conforming to QaItem."
-keywords: ["interview-qa", "happy-path"]
-updated: "2026-04-26"
+keywords: ["interview-qa", "happy-path", "vitest", "supertest"]
+updated: "2026-04-29"
 tags: ["test", "interview-qa"]
 ---
 
@@ -35,7 +35,7 @@ Drift.
 
 ## Setup / Preconditions
 
-Authenticated user; pre-seeded Resume + Job; AI adapter stubbed.
+Authenticated user; pre-seeded Resume + Job; AI adapter stubbed via `startHarness({ ai })`. In-memory `better-sqlite3` D1 stand-in; HTTP via `@hono/node-server` + `supertest`.
 
 ## How to Run
 
@@ -45,6 +45,9 @@ Authenticated user; pre-seeded Resume + Job; AI adapter stubbed.
 
 - [[apps/api/src/features/interview-qa/router.ts]]
 - [[apps/api/src/features/interview-qa/service.ts]]
+- [[apps/api/src/features/interview-qa/interview-qa.test.ts]]
+- [[apps/api/src/test/harness.ts]]
+- [[apps/api/src/test/trpc-client.ts]]
 
 ## Related Task
 

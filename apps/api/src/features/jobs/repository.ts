@@ -101,13 +101,17 @@ export class JobsRepository {
     return row ? rowToJob(row) : null;
   }
 
-  async getJobById(userId: string, jobId: string): Promise<JobRow | null> {
+  async getById(userId: string, id: string): Promise<JobRow | null> {
     const rows = await this.db
       .select()
       .from(jobs)
-      .where(and(eq(jobs.userId, userId), eq(jobs.id, jobId)))
+      .where(and(eq(jobs.id, id), eq(jobs.userId, userId)))
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  getJobById(userId: string, jobId: string): Promise<JobRow | null> {
+    return this.getById(userId, jobId);
   }
 
   async delete(userId: string, jobId: string): Promise<boolean> {

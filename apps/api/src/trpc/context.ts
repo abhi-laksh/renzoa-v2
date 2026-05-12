@@ -1,5 +1,6 @@
 import type { Context as HonoContext } from "hono";
-import { createDb, type DrizzleD1 } from "../db/client";
+import { getCookie } from "hono/cookie";
+import { createDb, type AppDb } from "../db/client";
 import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
@@ -7,8 +8,7 @@ import { UploadRepository } from "../features/upload/repository";
 import { JobsRepository } from "../features/jobs/repository";
 import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
-import type { AiAdapter } from "../adapters/ai";
-import { getCookie } from "hono/cookie";
+import { createAiAdapter, type AiAdapter } from "../adapters/ai";
 
 export interface Env {
   DB: D1Database;
@@ -23,21 +23,34 @@ export interface Env {
   COOKIE_DOMAIN: string;
   ENV: string;
   LOG_LEVEL: string;
-  APIFY_TOKEN: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_MODEL?: string;
+  APIFY_TOKEN?: string;
   MAX_JD_BYTES?: string;
 }
 
 export interface AppContext {
   honoCtx: HonoContext;
   env: Env;
-  db: DrizzleD1;
+  db: AppDb;
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
   uploadRepo: UploadRepository;
   jobsRepo: JobsRepository;
   artifactsRepo: ArtifactsRepository;
+  ai: AiAdapter;
+  aiFactory: () => AiAdapter;
+}
+
+export type Context = AppContext;
+
+export interface ContextOverrides {
+  db?: AppDb;
+  kv?: KvCache;
   ai?: AiAdapter;
+  aiFactory?: () => AiAdapter;
+  resolveUser?: (token: string | null) => Promise<User | null>;
 }
 
 function extractToken(c: HonoContext): string | null {
@@ -47,13 +60,17 @@ function extractToken(c: HonoContext): string | null {
   return cookie ?? null;
 }
 
-export interface ContextOverrides {
-  db?: DrizzleD1;
-  kv?: KvCache;
+function defaultAiFactory(env: Env): () => AiAdapter {
+  return () =>
+    createAiAdapter({
+      apiKey: env.OPENAI_API_KEY,
+      model: env.OPENAI_MODEL,
+      ENV: env.ENV,
+    });
 }
 
 export function createContextFactory(overrides: ContextOverrides = {}) {
-  return async (c: HonoContext): Promise<AppContext> => {
+  return async function createContext(c: HonoContext): Promise<AppContext> {
     const env = c.env as unknown as Env;
     const db = overrides.db ?? createDb(env.DB);
     const kv = overrides.kv ?? createKv(env.KV);
@@ -62,9 +79,11 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
     const jobsRepo = new JobsRepository(db);
     const artifactsRepo = new ArtifactsRepository(db);
 
-    let user: User | null = null;
     const token = extractToken(c);
-    if (token) {
+    let user: User | null = null;
+    if (overrides.resolveUser) {
+      user = await overrides.resolveUser(token);
+    } else if (token) {
       try {
         const payload = await verifySession(token, env.JWT_SECRET);
         user = await authRepo.findById(payload.sub);
@@ -72,6 +91,9 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
         user = null;
       }
     }
+
+    const aiFactory = overrides.aiFactory ?? defaultAiFactory(env);
+    const ai = overrides.ai ?? aiFactory();
 
     return {
       honoCtx: c,
@@ -83,10 +105,10 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       uploadRepo,
       jobsRepo,
       artifactsRepo,
+      ai,
+      aiFactory,
     };
   };
 }
 
 export const createContext = createContextFactory();
-
-export type Context = AppContext;

@@ -9,7 +9,8 @@
     "WEB_ORIGIN": "http://localhost:3000",
     "COOKIE_DOMAIN": "",
     "GOOGLE_CLIENT_ID": "",
-    "GOOGLE_REDIRECT_URI": "postmessage"
+    "GOOGLE_REDIRECT_URI": "postmessage",
+    "OPENAI_MODEL": "gpt-4o-mini"
   },
   "kv_namespaces": [
     {

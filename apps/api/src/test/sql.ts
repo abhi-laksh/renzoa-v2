@@ -28,10 +28,12 @@ CREATE INDEX uploads_user_id_idx ON uploads(user_id);
 
 CREATE TABLE resumes (
   id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  upload_id TEXT NOT NULL,
-  json TEXT NOT NULL,
-  parse_status TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  upload_id TEXT,
+  json TEXT,
+  parse_status TEXT,
+  title TEXT,
+  content TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -47,7 +49,7 @@ CREATE TABLE jobs (
   source_url TEXT,
   created_at INTEGER NOT NULL
 );
-CREATE INDEX jobs_user_idx ON jobs(user_id);
+CREATE INDEX jobs_user_created_idx ON jobs(user_id, created_at);
 
 CREATE TABLE cover_letters (
   id TEXT PRIMARY KEY,
@@ -63,4 +65,28 @@ CREATE TABLE cover_letters (
 CREATE INDEX cover_letters_user_idx ON cover_letters(user_id);
 CREATE INDEX cover_letters_resume_idx ON cover_letters(resume_id);
 CREATE INDEX cover_letters_job_idx ON cover_letters(job_id);
+
+CREATE TABLE qa_sets (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  resume_id TEXT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  strategy TEXT NOT NULL,
+  items TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX qa_sets_user_idx ON qa_sets(user_id);
+CREATE INDEX qa_sets_pair_idx ON qa_sets(resume_id, job_id);
+
+CREATE TABLE topic_sets (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  resume_id TEXT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  strategy TEXT NOT NULL,
+  topics TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX topic_sets_user_idx ON topic_sets(user_id);
+CREATE INDEX topic_sets_pair_idx ON topic_sets(resume_id, job_id);
 `;

@@ -12,8 +12,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^1.0.0",
     "@renzoa/db": "workspace:*",
     "@trpc/server": "^11.0.0",
+    "ai": "^4.0.0",
     "drizzle-orm": "^0.36.4",
     "hono": "^4.12.15",
     "nanoid": "^5.0.9",

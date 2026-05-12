@@ -55,10 +55,14 @@ export const resumes = sqliteTable(
   "resumes",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    uploadId: text("upload_id").notNull(),
-    json: text("json").notNull(),
-    parseStatus: text("parse_status", { enum: ["complete", "partial"] }).notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    uploadId: text("upload_id"),
+    json: text("json"),
+    parseStatus: text("parse_status", { enum: ["complete", "partial"] }),
+    title: text("title"),
+    content: text("content", { mode: "json" }),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
   },
@@ -112,6 +116,52 @@ export const coverLetters = sqliteTable(
   }),
 );
 
+export const qaSets = sqliteTable(
+  "qa_sets",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resumeId: text("resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    strategy: text("strategy").notNull(),
+    items: text("items", { mode: "json" }).notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => ({
+    userIdx: index("qa_sets_user_idx").on(t.userId),
+    pairIdx: index("qa_sets_pair_idx").on(t.resumeId, t.jobId),
+  }),
+);
+
+export const topicSets = sqliteTable(
+  "topic_sets",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resumeId: text("resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    strategy: text("strategy").notNull(),
+    topics: text("topics", { mode: "json" }).notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => ({
+    userIdx: index("topic_sets_user_idx").on(t.userId),
+    pairIdx: index("topic_sets_pair_idx").on(t.resumeId, t.jobId),
+  }),
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type UploadRow = typeof uploads.$inferSelect;
@@ -122,3 +172,5 @@ export type JobRow = typeof jobs.$inferSelect;
 export type NewJobRow = typeof jobs.$inferInsert;
 export type CoverLetterRow = typeof coverLetters.$inferSelect;
 export type NewCoverLetterRow = typeof coverLetters.$inferInsert;
+export type QaSetRow = typeof qaSets.$inferSelect;
+export type TopicSetRow = typeof topicSets.$inferSelect;
