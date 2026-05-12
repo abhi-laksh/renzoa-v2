@@ -39,7 +39,7 @@ Map to typed `TOO_MANY_REQUESTS`; surface to client; do not write cache or Resum
 
 ## Test Coverage
 
-Future.
+Covered by [[apps/api/tests/linkedin-sync.e2e.test.ts]] ("rate limit (429) → TOO_MANY_REQUESTS, no cache write, no resume row").
 
 ## Mitigation / Handling
 

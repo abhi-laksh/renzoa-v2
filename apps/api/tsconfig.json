@@ -10,7 +10,9 @@
     "jsxImportSource": "hono/jsx",
     "types": [
       "@cloudflare/workers-types",
-      "@cloudflare/vitest-pool-workers"
+      "@cloudflare/vitest-pool-workers",
+      "node",
+      "vitest/globals"
     ]
   }
 }

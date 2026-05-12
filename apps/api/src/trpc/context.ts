@@ -22,6 +22,7 @@ export interface Env {
   LOG_LEVEL: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL?: string;
+  APIFY_TOKEN?: string;
   MAX_JD_BYTES?: string;
 }
 
