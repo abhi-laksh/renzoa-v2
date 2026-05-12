@@ -24,5 +24,26 @@
       "database_id": "REPLACE_ME_D1_ID",
       "migrations_dir": "drizzle"
     }
-  ]
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "renzoa-files"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "TASK_QUEUE",
+        "queue": "renzoa-queue"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "renzoa-queue",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5
+      }
+    ]
+  }
 }

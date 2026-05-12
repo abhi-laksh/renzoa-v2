@@ -1,4 +1,12 @@
-import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import {
+  check,
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable(
   "users",
@@ -17,23 +25,29 @@ export const users = sqliteTable(
   }),
 );
 
+// Uploads — owned by the upload feature (apps/api). pdf-parser consumes
+// `status` and writes `status` / `errorMessage` only.
 export const uploads = sqliteTable(
   "uploads",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    r2Key: text("r2_key").notNull(),
-    filename: text("filename"),
-    mimeType: text("mime_type"),
-    status: text("status", { enum: ["pending", "processing", "parsed", "failed"] })
+    userId: text("user_id")
       .notNull()
-      .default("pending"),
+      .references(() => users.id, { onDelete: "cascade" }),
+    fileKey: text("file_key").notNull(),
+    fileName: text("file_name").notNull(),
+    fileSizeBytes: integer("file_size_bytes").notNull(),
+    status: text("status").notNull(),
     errorMessage: text("error_message"),
-    createdAt: integer("created_at").notNull(),
-    updatedAt: integer("updated_at").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => ({
-    userIdIdx: index("uploads_user_id_idx").on(t.userId),
+    userIdx: index("uploads_user_id_idx").on(t.userId),
+    statusCheck: check(
+      "uploads_status_check",
+      sql`${t.status} IN ('queued','processing','parsed','failed','failed_to_enqueue')`,
+    ),
   }),
 );
 
@@ -101,6 +115,7 @@ export const coverLetters = sqliteTable(
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type UploadRow = typeof uploads.$inferSelect;
+export type NewUploadRow = typeof uploads.$inferInsert;
 export type ResumeRow = typeof resumes.$inferSelect;
 export type NewResumeRow = typeof resumes.$inferInsert;
 export type JobRow = typeof jobs.$inferSelect;

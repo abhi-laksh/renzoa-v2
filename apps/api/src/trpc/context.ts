@@ -3,6 +3,7 @@ import { createDb, type DrizzleD1 } from "../db/client";
 import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
+import { UploadRepository } from "../features/upload/repository";
 import { JobsRepository } from "../features/jobs/repository";
 import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
@@ -12,6 +13,8 @@ import { getCookie } from "hono/cookie";
 export interface Env {
   DB: D1Database;
   KV: KVNamespace;
+  FILES: R2Bucket;
+  TASK_QUEUE: Queue<unknown>;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
   GOOGLE_REDIRECT_URI: string;
@@ -31,6 +34,7 @@ export interface AppContext {
   kv: KvCache;
   user: User | null;
   authRepo: AuthRepository;
+  uploadRepo: UploadRepository;
   jobsRepo: JobsRepository;
   artifactsRepo: ArtifactsRepository;
   ai?: AiAdapter;
@@ -54,6 +58,7 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
     const db = overrides.db ?? createDb(env.DB);
     const kv = overrides.kv ?? createKv(env.KV);
     const authRepo = new AuthRepository(db);
+    const uploadRepo = new UploadRepository(db);
     const jobsRepo = new JobsRepository(db);
     const artifactsRepo = new ArtifactsRepository(db);
 
@@ -68,7 +73,17 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       }
     }
 
-    return { honoCtx: c, env, db, kv, user, authRepo, jobsRepo, artifactsRepo };
+    return {
+      honoCtx: c,
+      env,
+      db,
+      kv,
+      user,
+      authRepo,
+      uploadRepo,
+      jobsRepo,
+      artifactsRepo,
+    };
   };
 }
 

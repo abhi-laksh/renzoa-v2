@@ -2,14 +2,22 @@ export async function seedUpload(
   db: D1Database,
   uploadId: string,
   userId: string,
-  r2Key: string,
-  status = "pending",
+  fileKey: string,
+  status = "queued",
 ): Promise<void> {
+  // Ensure the FK target exists (uploads.user_id → users.id ON DELETE CASCADE)
   await db
     .prepare(
-      "INSERT INTO uploads (id, user_id, r2_key, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO users (id, google_sub, email, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
     )
-    .bind(uploadId, userId, r2Key, status, Date.now(), Date.now())
+    .bind(userId, `sub-${userId}`, `${userId}@test.local`, Date.now(), Date.now())
+    .run();
+
+  await db
+    .prepare(
+      "INSERT INTO uploads (id, user_id, file_key, file_name, file_size_bytes, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(uploadId, userId, fileKey, "resume.pdf", 1024, status, Date.now(), Date.now())
     .run();
 }
 
@@ -34,5 +42,5 @@ export async function getResumeRow(
 }
 
 export async function clearTables(db: D1Database): Promise<void> {
-  await db.exec("DELETE FROM resumes; DELETE FROM uploads;");
+  await db.exec("DELETE FROM resumes; DELETE FROM uploads; DELETE FROM users;");
 }

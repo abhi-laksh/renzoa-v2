@@ -14,13 +14,15 @@ const SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS uploads (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
-    r2_key TEXT NOT NULL,
-    filename TEXT,
-    mime_type TEXT,
-    status TEXT NOT NULL DEFAULT 'pending',
+    file_key TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    file_size_bytes INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'queued',
     error_message TEXT,
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CHECK (status IN ('queued','processing','parsed','failed','failed_to_enqueue'))
   );
   CREATE INDEX IF NOT EXISTS uploads_user_id_idx ON uploads(user_id);
   CREATE TABLE IF NOT EXISTS resumes (
