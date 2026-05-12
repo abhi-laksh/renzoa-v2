@@ -40,7 +40,7 @@ We persist an empty Resume that breaks every downstream feature.
 
 ## Test Coverage
 
-Future.
+Covered by [[apps/api/tests/linkedin-sync.e2e.test.ts]] ("empty dataset → UNPROCESSABLE_CONTENT(422)" and "missing core fields → EMPTY_PROFILE").
 
 ## Mitigation / Handling
 

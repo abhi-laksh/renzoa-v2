@@ -23,6 +23,7 @@ export interface Env {
   COOKIE_DOMAIN: string;
   ENV: string;
   LOG_LEVEL: string;
+  APIFY_TOKEN: string;
   MAX_JD_BYTES?: string;
 }
 
@@ -46,37 +47,46 @@ function extractToken(c: HonoContext): string | null {
   return cookie ?? null;
 }
 
-export async function createContext(c: HonoContext): Promise<AppContext> {
-  const env = c.env as unknown as Env;
-  const db = createDb(env.DB);
-  const kv = createKv(env.KV);
-  const authRepo = new AuthRepository(db);
-  const uploadRepo = new UploadRepository(db);
-  const jobsRepo = new JobsRepository(db);
-  const artifactsRepo = new ArtifactsRepository(db);
+export interface ContextOverrides {
+  db?: DrizzleD1;
+  kv?: KvCache;
+}
 
-  let user: User | null = null;
-  const token = extractToken(c);
-  if (token) {
-    try {
-      const payload = await verifySession(token, env.JWT_SECRET);
-      user = await authRepo.findById(payload.sub);
-    } catch {
-      user = null;
+export function createContextFactory(overrides: ContextOverrides = {}) {
+  return async (c: HonoContext): Promise<AppContext> => {
+    const env = c.env as unknown as Env;
+    const db = overrides.db ?? createDb(env.DB);
+    const kv = overrides.kv ?? createKv(env.KV);
+    const authRepo = new AuthRepository(db);
+    const uploadRepo = new UploadRepository(db);
+    const jobsRepo = new JobsRepository(db);
+    const artifactsRepo = new ArtifactsRepository(db);
+
+    let user: User | null = null;
+    const token = extractToken(c);
+    if (token) {
+      try {
+        const payload = await verifySession(token, env.JWT_SECRET);
+        user = await authRepo.findById(payload.sub);
+      } catch {
+        user = null;
+      }
     }
-  }
 
-  return {
-    honoCtx: c,
-    env,
-    db,
-    kv,
-    user,
-    authRepo,
-    uploadRepo,
-    jobsRepo,
-    artifactsRepo,
+    return {
+      honoCtx: c,
+      env,
+      db,
+      kv,
+      user,
+      authRepo,
+      uploadRepo,
+      jobsRepo,
+      artifactsRepo,
+    };
   };
 }
+
+export const createContext = createContextFactory();
 
 export type Context = AppContext;

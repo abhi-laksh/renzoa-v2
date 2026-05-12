@@ -2,7 +2,7 @@
 id: "feature-linkedin-sync"
 type: "feature"
 name: "LinkedIn Sync (Apify HarvestAPI → Resume)"
-status: "planned"
+status: "implemented"
 priority: "p1"
 summary: "User pastes a LinkedIn URL on api; the server calls Apify HarvestAPI, caches the raw payload in KV, normalises it to the canonical Resume schema, and persists. Optionally routes through the pdf-parse queue to share the PDF parser app pipeline with [[feature-resume-parse]]."
 domain: "linkedin-sync"
@@ -11,7 +11,7 @@ parent: ""
 impact: "Alternative ingestion path. Produces the same canonical Resume JSON as [[feature-resume-parse]] so all downstream features work identically."
 decision: "Cache Apify result in KV keyed by URL; normalise via the LinkedInParsingStrategy shared with the PDF parser app pipeline; canonical schema is the contract."
 keywords: ["linkedin", "apify", "ingestion", "kv-cache", "strategy"]
-updated: "2026-04-26"
+updated: "2026-04-29"
 tags: ["feature", "linkedin-sync", "ingestion"]
 ---
 
