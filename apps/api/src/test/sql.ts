@@ -15,14 +15,15 @@ CREATE INDEX users_email_idx ON users(email);
 
 CREATE TABLE uploads (
   id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  r2_key TEXT NOT NULL,
-  filename TEXT,
-  mime_type TEXT,
-  status TEXT NOT NULL DEFAULT 'pending',
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  file_key TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  file_size_bytes INTEGER NOT NULL,
+  status TEXT NOT NULL,
   error_message TEXT,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  CONSTRAINT uploads_status_check CHECK (status IN ('queued','processing','parsed','failed','failed_to_enqueue'))
 );
 CREATE INDEX uploads_user_id_idx ON uploads(user_id);
 
