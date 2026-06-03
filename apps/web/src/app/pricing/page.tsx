@@ -2,7 +2,7 @@ import Link from "next/link";
 import { brand } from "@/components/landing/content";
 import { faq } from "@/components/landing/extra";
 import { SiteShell } from "@/components/site/site-shell";
-import { HEAD, TINT, TINT_SOFT, SHADOW_CTA, SHADOW_FLOAT } from "@/components/site/theme";
+import { HEAD, MONO } from "@/components/site/theme";
 
 export const metadata = {
   title: `Pricing — ${brand.name}`,
@@ -23,7 +23,7 @@ const TIERS = [
       "PDF + DOCX downloads",
       "Beta pricing locked for life",
     ],
-    cta: "Start free with Google →",
+    cta: "Start free with Google",
     ctaHref: "/login",
     highlight: true,
     note: "No card. Cancel by closing the tab.",
@@ -82,113 +82,89 @@ const COMPARE = [
 export default function PricingPage() {
   return (
     <SiteShell>
-      {/* hero */}
       <section>
-        <div className="mx-auto max-w-4xl px-6 pb-12 pt-24 text-center md:pt-32">
-          <p className="font-mono text-xs uppercase tracking-[0.3em]" style={{ color: TINT }}>Pricing</p>
-          <h1 className={`${HEAD} mt-5 text-balance text-5xl leading-[1] md:text-7xl`}>
+        <div className="mx-auto max-w-4xl px-6 pb-12 pt-20 text-center md:pt-28">
+          <p className="text-[13px] font-medium text-subtle">Pricing</p>
+          <h1 className={`${HEAD} mt-3 text-balance text-5xl leading-[1.02] md:text-[5.4rem]`}>
             Free during beta.
             <br />
-            <span
-              className="italic bg-clip-text text-transparent"
-              style={{ backgroundImage: `linear-gradient(120deg, ${TINT}, ${TINT_SOFT}, ${TINT})` }}
-            >
-              Forever-fair after.
-            </span>
+            <em className="text-primary">Forever-fair after.</em>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-[#2a1a10]/70">
+          <p className="mx-auto mt-6 max-w-xl text-base text-muted md:text-lg">
             Everything unlocked. Pricing kicks in at GA — beta users keep beta pricing for life.
           </p>
         </div>
       </section>
 
-      {/* tiers */}
       <section>
-        <div className="mx-auto max-w-6xl px-6 py-12">
-          <div className="grid gap-6 md:grid-cols-3">
+        <div className="mx-auto max-w-6xl px-6 py-10">
+          <div className="grid gap-4 md:grid-cols-3">
             {TIERS.map((t) => (
               <div
                 key={t.name}
-                className={
-                  t.highlight
-                    ? "relative rounded-3xl border border-white/70 bg-white/55 p-8 backdrop-blur-2xl shadow-[0_50px_100px_-30px_rgba(90,56,37,0.4)]"
-                    : "rounded-3xl border border-[#2a1a10]/10 bg-[#fbf6ea] p-8"
-                }
+                className={`relative rounded-2xl border border-border bg-surface p-7 ${
+                  t.highlight ? "shadow-card ring-1 ring-fg/[0.04]" : ""
+                }`}
               >
                 {t.highlight && (
-                  <div className="absolute -inset-2 -z-10 rounded-[28px] bg-gradient-to-br from-[#c89a6a]/40 to-[#5a3825]/30 blur-xl" />
-                )}
-                {t.highlight && (
-                  <div
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#f5ecdc]"
-                    style={{ background: TINT }}
-                  >
+                  <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900 px-2.5 py-0.5 text-[12px] font-medium text-white">
                     Recommended
                   </div>
                 )}
-                <div className="font-mono text-xs uppercase tracking-[0.25em]" style={{ color: TINT }}>
-                  {t.name}
-                </div>
+                <div className={`${MONO} text-[11px] text-subtle`}>{t.name}</div>
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <div className={`${HEAD} text-5xl italic`} style={{ color: TINT }}>{t.price}</div>
-                  <div className="font-mono text-xs uppercase tracking-widest text-[#2a1a10]/55">{t.cadence}</div>
+                  <div className="font-display text-5xl text-fg">{t.price}</div>
+                  <div className={`${MONO} text-[11px] text-subtle`}>{t.cadence}</div>
                 </div>
-                <p className="mt-3 text-sm text-[#2a1a10]/70">{t.blurb}</p>
+                <p className="mt-3 text-sm text-muted">{t.blurb}</p>
                 <ul className="mt-6 space-y-2 text-sm">
                   {t.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
-                      <span
-                        className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] text-[#f5ecdc]"
-                        style={{ background: TINT }}
-                      >
-                        ✓
-                      </span>
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" />
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
                 <Link
                   href={t.ctaHref}
-                  className={
+                  className={`mt-7 block rounded-md px-5 py-2.5 text-center text-sm font-medium transition-colors duration-150 cursor-pointer ${
                     t.highlight
-                      ? "mt-7 block rounded-full px-6 py-3 text-center text-sm font-semibold text-[#f5ecdc] shadow-lg transition hover:translate-y-[-1px]"
-                      : "mt-7 block rounded-full border border-[#2a1a10]/15 bg-white/70 px-6 py-3 text-center text-sm font-semibold transition hover:bg-white"
-                  }
-                  style={t.highlight ? { background: TINT, boxShadow: SHADOW_CTA } : undefined}
+                      ? "bg-zinc-900 text-white hover:bg-zinc-800"
+                      : "border border-border bg-surface text-fg hover:border-border-strong"
+                  }`}
                 >
                   {t.cta}
                 </Link>
-                <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-widest text-[#2a1a10]/45">
-                  {t.note}
-                </p>
+                <p className={`${MONO} mt-3 text-center text-[11px] text-subtle`}>{t.note}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* comparison */}
-      <section className="border-t border-[#2a1a10]/10 mt-12">
+      <section className="border-t border-border mt-12">
         <div className="mx-auto max-w-5xl px-6 py-20">
-          <p className="font-mono text-xs uppercase tracking-[0.3em]" style={{ color: TINT }}>Compare</p>
-          <h2 className={`${HEAD} mt-3 text-4xl italic md:text-5xl`}>Side by side.</h2>
-          <div className="mt-10 overflow-hidden rounded-2xl border border-[#2a1a10]/10 bg-[#fbf6ea]">
+          <p className="text-[13px] font-medium text-subtle">Compare</p>
+          <h2 className={`${HEAD} mt-3 text-4xl md:text-[2.8rem]`}>
+            Side <em className="text-fg/60">by side.</em>
+          </h2>
+          <div className="mt-10 overflow-hidden rounded-xl border border-border bg-surface">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#2a1a10]/10 bg-white/40">
-                  <th className="p-4 text-left font-mono text-xs uppercase tracking-widest text-[#2a1a10]/55">Feature</th>
-                  <th className="p-4 text-center font-mono text-xs uppercase tracking-widest" style={{ color: TINT }}>Beta</th>
-                  <th className="p-4 text-center font-mono text-xs uppercase tracking-widest text-[#2a1a10]/55">Pro</th>
-                  <th className="p-4 text-center font-mono text-xs uppercase tracking-widest text-[#2a1a10]/55">Teams</th>
+                <tr className="border-b border-border bg-surface-2/60">
+                  <th className={`${MONO} p-4 text-left text-[11px] text-subtle`}>Feature</th>
+                  <th className={`${MONO} p-4 text-center text-[11px] text-primary`}>Beta</th>
+                  <th className={`${MONO} p-4 text-center text-[11px] text-subtle`}>Pro</th>
+                  <th className={`${MONO} p-4 text-center text-[11px] text-subtle`}>Teams</th>
                 </tr>
               </thead>
               <tbody>
                 {COMPARE.map((row) => (
-                  <tr key={row.f} className="border-t border-[#2a1a10]/5">
-                    <td className="p-4">{row.f}</td>
-                    <td className="p-4 text-center font-mono text-xs">{row.b}</td>
-                    <td className="p-4 text-center font-mono text-xs">{row.p}</td>
-                    <td className="p-4 text-center font-mono text-xs">{row.t}</td>
+                  <tr key={row.f} className="border-t border-border">
+                    <td className="p-4 text-fg">{row.f}</td>
+                    <td className={`${MONO} p-4 text-center text-[12px] text-fg`}>{row.b}</td>
+                    <td className={`${MONO} p-4 text-center text-[12px] text-muted`}>{row.p}</td>
+                    <td className={`${MONO} p-4 text-center text-[12px] text-muted`}>{row.t}</td>
                   </tr>
                 ))}
               </tbody>
@@ -197,42 +173,48 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="border-t border-[#2a1a10]/10">
+      <section className="border-t border-border bg-surface-2/40">
         <div className="mx-auto max-w-3xl px-6 py-20">
-          <h2 className={`${HEAD} text-center text-4xl italic md:text-5xl`}>Pricing questions, answered.</h2>
-          <div className="mt-10 divide-y divide-[#2a1a10]/10 rounded-2xl border border-[#2a1a10]/10 bg-white/45 backdrop-blur">
+          <h2 className={`${HEAD} text-center text-4xl md:text-[2.8rem]`}>
+            Pricing questions, <em className="text-fg/60">answered.</em>
+          </h2>
+          <div className="mt-10 divide-y divide-border rounded-xl border border-border bg-surface">
             {faq.map((f, i) => (
               <details key={i} className="group p-6 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-semibold">
                   {f.q}
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full text-[#f5ecdc] transition group-open:rotate-45" style={{ background: TINT }}>+</span>
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border text-muted transition-transform duration-150 group-open:rotate-45 group-open:border-primary group-open:text-primary">
+                    +
+                  </span>
                 </summary>
-                <p className="mt-3 text-sm text-[#2a1a10]/70">{f.a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{f.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section>
-        <div className="mx-auto max-w-4xl px-6 py-24 text-center">
-          <h2 className={`${HEAD} text-balance text-5xl italic leading-[1] md:text-6xl`}>
-            Beta is open.{" "}
-            <span className="not-italic bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(120deg, ${TINT}, ${TINT_SOFT})` }}>
-              Lock in your price.
-            </span>
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-6 py-24 text-center">
+          <h2 className={`${HEAD} text-balance text-4xl md:text-6xl`}>
+            Beta is open. <em className="text-primary">Lock in your price.</em>
           </h2>
           <Link
             href="/login"
-            className="mt-9 inline-block rounded-full px-8 py-4 text-sm font-semibold text-[#f5ecdc] transition hover:translate-y-[-1px]"
-            style={{ background: TINT, boxShadow: SHADOW_FLOAT }}
+            className="mt-9 inline-flex h-11 items-center gap-2 rounded-md bg-zinc-900 px-6 text-sm font-medium text-white transition-colors duration-150 hover:bg-zinc-800 cursor-pointer"
           >
-            Start free with Google →
+            Start free with Google
           </Link>
         </div>
       </section>
     </SiteShell>
+  );
+}
+
+function Check({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="m5 12 5 5L20 7" />
+    </svg>
   );
 }

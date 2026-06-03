@@ -36,12 +36,12 @@ export function GoogleSignInButton() {
   });
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-3">
       <button
         type="button"
         onClick={() => login()}
         disabled={signIn.isPending}
-        className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black/85 disabled:opacity-60"
+        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-surface px-5 py-2.5 text-sm font-medium text-fg transition-colors duration-150 hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-60"
       >
         <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden>
           <path
@@ -64,12 +64,12 @@ export function GoogleSignInButton() {
         Continue with Google
       </button>
       {signIn.isPending && (
-        <p className="font-mono text-[10px] uppercase tracking-widest text-[#2a1a10]/55">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
           Signing you in…
         </p>
       )}
       {error && (
-        <p role="alert" className="text-center text-xs text-red-700">
+        <p role="alert" className="text-center text-[13px] text-danger">
           {error}
         </p>
       )}

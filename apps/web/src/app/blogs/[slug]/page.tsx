@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { brand } from "@/components/landing/content";
 import { getAllPosts, getAllSlugs, getPostBySlug } from "@/lib/blogs";
 import { SiteShell } from "@/components/site/site-shell";
-import { HEAD, TINT, TINT_SOFT, SHADOW_CTA } from "@/components/site/theme";
+import { HEAD, MONO } from "@/components/site/theme";
 
 type Params = { slug: string };
 
@@ -42,99 +42,91 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   return (
     <SiteShell>
       <article>
-        {/* header */}
-        <header className="border-b border-[#2a1a10]/10">
-          <div className="mx-auto max-w-3xl px-6 pb-12 pt-20 md:pt-28">
+        <header className="border-b border-border">
+          <div className="mx-auto max-w-3xl px-6 pb-12 pt-16 md:pt-24">
             <Link
               href="/blogs"
-              className="font-mono text-xs uppercase tracking-[0.25em] text-[#2a1a10]/55 hover:text-[#2a1a10]"
+              className={`${MONO} text-[11px] text-subtle hover:text-fg cursor-pointer`}
             >
               ← All posts
             </Link>
-            <div className="mt-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em]">
-              <span className="rounded-md bg-[#5a3825]/10 px-2 py-0.5" style={{ color: TINT }}>{post.tag}</span>
-              <span className="text-[#2a1a10]/55">{fmtDate(post.date)}</span>
-              <span className="text-[#2a1a10]/40">·</span>
-              <span className="text-[#2a1a10]/55">{post.readTime}</span>
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <span className={`${MONO} rounded-md bg-primary-soft px-2 py-0.5 text-[11px] text-primary`}>
+                {post.tag}
+              </span>
+              <span className={`${MONO} text-[11px] text-subtle`}>{fmtDate(post.date)}</span>
+              <span className="text-subtle">·</span>
+              <span className={`${MONO} text-[11px] text-subtle`}>{post.readTime}</span>
             </div>
-            <h1 className={`${HEAD} mt-5 text-balance text-4xl italic leading-[1.05] md:text-6xl`}>
+            <h1 className={`${HEAD} mt-4 text-balance text-4xl leading-[1.05] md:text-6xl`}>
               {post.title}
             </h1>
-            <p className="mt-5 text-lg text-[#2a1a10]/70 md:text-xl">{post.excerpt}</p>
+            <p className="mt-5 text-base text-muted md:text-lg">{post.excerpt}</p>
             <div className="mt-8 flex items-center gap-3">
-              <span
-                className="grid size-10 place-items-center rounded-full font-serif text-[#f5ecdc]"
-                style={{ background: TINT }}
-              >
+              <span className="grid size-10 place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
                 {post.author.name.charAt(0)}
               </span>
               <div>
                 <div className="text-sm font-semibold">{post.author.name}</div>
-                <div className="font-mono text-[10px] uppercase tracking-widest text-[#2a1a10]/55">
-                  {post.author.role}
-                </div>
+                <div className={`${MONO} text-[11px] text-subtle`}>{post.author.role}</div>
               </div>
             </div>
           </div>
         </header>
 
-        {/* body */}
-        <div className="mx-auto max-w-3xl px-6 py-16">
-          <div className="space-y-6 text-lg leading-[1.8] text-[#2a1a10]/85">
+        <div className="mx-auto max-w-3xl px-6 py-14">
+          <div className="space-y-5 text-base leading-relaxed text-fg/85 md:text-lg">
             {post.body.map((para, i) => (
-              <p key={i} className={i === 0 ? "first-letter:float-left first-letter:mr-3 first-letter:font-serif first-letter:text-7xl first-letter:leading-[0.85]" : ""}>
+              <p
+                key={i}
+                className={
+                  i === 0
+                    ? "first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-7xl first-letter:leading-[0.85] first-letter:text-primary"
+                    : ""
+                }
+              >
                 {para}
               </p>
             ))}
           </div>
 
-          {/* in-article CTA */}
-          <aside className="mt-16 rounded-3xl border border-white/70 bg-white/55 p-8 backdrop-blur">
-            <div className="font-mono text-xs uppercase tracking-[0.25em]" style={{ color: TINT }}>Try it</div>
-            <h3 className={`${HEAD} mt-3 text-3xl italic md:text-4xl`}>
-              Stop reading.{" "}
-              <span className="not-italic bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(120deg, ${TINT}, ${TINT_SOFT})` }}>
-                Tailor a resume.
-              </span>
+          <aside className="mt-14 rounded-2xl border border-border bg-surface p-7">
+            <div className={`${MONO} text-[11px] text-primary`}>Try it</div>
+            <h3 className={`${HEAD} mt-3 text-2xl md:text-3xl`}>
+              Stop reading. <em className="text-primary">Tailor a resume.</em>
             </h3>
-            <p className="mt-3 max-w-md text-[#2a1a10]/70">
+            <p className="mt-3 max-w-md text-sm text-muted">
               Free during beta. Two clicks to your first tailored resume.
             </p>
             <Link
               href="/login"
-              className="mt-6 inline-block rounded-full px-6 py-3 text-sm font-semibold text-[#f5ecdc] transition hover:translate-y-[-1px]"
-              style={{ background: TINT, boxShadow: SHADOW_CTA }}
+              className="mt-6 inline-flex items-center gap-2 rounded-md bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-zinc-800 cursor-pointer"
             >
-              Get started — it&apos;s free →
+              Get started — free
             </Link>
           </aside>
         </div>
 
-        {/* prev / next */}
-        <nav className="border-t border-[#2a1a10]/10">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-px bg-[#2a1a10]/10 md:grid-cols-2">
+        <nav className="border-t border-border">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-px overflow-hidden bg-border md:grid-cols-2">
             {prev && (
               <Link
                 href={`/blogs/${prev.slug}`}
-                className="group flex flex-col bg-[#fbf6ea] p-8 transition hover:bg-white"
+                className="group flex flex-col bg-surface p-8 transition-colors duration-150 hover:bg-primary-soft/40 cursor-pointer"
               >
-                <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#2a1a10]/55">← Previous</span>
-                <span className={`${HEAD} mt-3 text-2xl italic transition group-hover:translate-x-[-2px]`}>
-                  {prev.title}
-                </span>
-                <span className="mt-2 text-sm text-[#2a1a10]/65">{prev.excerpt}</span>
+                <span className={`${MONO} text-[11px] text-subtle`}>← Previous</span>
+                <span className={`${HEAD} mt-3 text-xl text-fg`}>{prev.title}</span>
+                <span className="mt-2 text-sm text-muted">{prev.excerpt}</span>
               </Link>
             )}
             {next && (
               <Link
                 href={`/blogs/${next.slug}`}
-                className="group flex flex-col bg-[#fbf6ea] p-8 text-right transition hover:bg-white md:items-end"
+                className="group flex flex-col bg-surface p-8 text-right transition-colors duration-150 hover:bg-primary-soft/40 md:items-end cursor-pointer"
               >
-                <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#2a1a10]/55">Next →</span>
-                <span className={`${HEAD} mt-3 text-2xl italic transition group-hover:translate-x-[2px]`}>
-                  {next.title}
-                </span>
-                <span className="mt-2 text-sm text-[#2a1a10]/65">{next.excerpt}</span>
+                <span className={`${MONO} text-[11px] text-subtle`}>Next →</span>
+                <span className={`${HEAD} mt-3 text-xl text-fg`}>{next.title}</span>
+                <span className="mt-2 text-sm text-muted">{next.excerpt}</span>
               </Link>
             )}
           </div>

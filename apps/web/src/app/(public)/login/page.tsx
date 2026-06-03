@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/components/landing/content";
-import { Aurora } from "@/components/site/aurora";
-import { HEAD, TINT, TINT_SOFT, SHADOW_FLOAT } from "@/components/site/theme";
+import { HEAD, MONO } from "@/components/site/theme";
+import { Wordmark } from "@/components/site/wordmark";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 
 export const metadata = {
@@ -13,93 +13,83 @@ export const dynamic = "force-dynamic";
 
 export default function LoginPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#f5ecdc] text-[#2a1a10]">
-      <Aurora />
-
-      <header className="absolute top-6 z-10 w-full">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span
-              className="grid size-7 place-items-center rounded-md font-serif text-sm text-[#f5ecdc]"
-              style={{ background: TINT }}
-            >
-              R
-            </span>
-            <span className={`${HEAD} text-lg`}>{brand.name}</span>
-          </Link>
-          <Link href="/" className="text-sm text-[#2a1a10]/60 hover:text-[#2a1a10]">
+    <div className="relative min-h-screen bg-bg text-fg">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <Wordmark />
+          <Link
+            href="/"
+            className="text-sm text-muted transition-colors duration-150 hover:text-fg cursor-pointer"
+          >
             ← Back home
           </Link>
         </div>
       </header>
 
-      <main className="relative grid min-h-screen items-center px-6 py-24">
-        <div className="mx-auto w-full max-w-md">
-          <div className="relative rounded-3xl border border-white/70 bg-white/55 p-9 backdrop-blur-2xl shadow-[0_50px_100px_-30px_rgba(90,56,37,0.4)]">
-            <div className="absolute -inset-2 -z-10 rounded-[28px] bg-gradient-to-br from-[#c89a6a]/40 to-[#5a3825]/30 blur-xl" />
-
+      <main className="relative grid min-h-[calc(100vh-4rem)] place-items-center px-6 py-12">
+        {/* subtle ambient grid */}
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.45]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0)",
+            backgroundSize: "22px 22px",
+          }}
+          aria-hidden
+        />
+        <div className="w-full max-w-md">
+          <div className="rounded-2xl border border-border bg-surface p-8 shadow-card">
             <div className="text-center">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em]" style={{ color: TINT }}>
-                Sign in · v0.4 beta
-              </p>
-              <h1 className={`${HEAD} mt-4 text-balance text-4xl italic leading-[1.05] md:text-5xl`}>
-                Welcome to{" "}
-                <span
-                  className="not-italic bg-clip-text text-transparent"
-                  style={{ backgroundImage: `linear-gradient(120deg, ${TINT}, ${TINT_SOFT})` }}
-                >
-                  {brand.name}.
-                </span>
+              <p className="text-[13px] font-medium text-subtle">Sign in</p>
+              <h1 className={`${HEAD} mt-2 text-balance text-[2.5rem] leading-[1.05]`}>
+                Welcome to <em className="text-primary">{brand.name}</em>
+                <span className="text-primary">.</span>
               </h1>
-              <p className="mt-3 text-sm text-[#2a1a10]/70">
+              <p className="mt-3 text-sm text-muted">
                 Two clicks. Your first tailored resume in thirty seconds.
               </p>
             </div>
 
-            <div
-              className="mt-8 flex justify-center rounded-full p-1"
-              style={{ boxShadow: SHADOW_FLOAT }}
-            >
+            <div className="mt-8 flex justify-center">
               <GoogleSignInButton />
             </div>
 
-            <div className="my-7 flex items-center gap-3 text-xs text-[#2a1a10]/45">
-              <span className="h-px flex-1 bg-[#2a1a10]/15" />
-              <span className="font-mono uppercase tracking-widest">Or wait for magic links</span>
-              <span className="h-px flex-1 bg-[#2a1a10]/15" />
+            <div className="my-6 flex items-center gap-3 text-[13px] text-subtle">
+              <span className="h-px flex-1 bg-border" />
+              <span className={`${MONO} text-[11px]`}>or wait for magic links</span>
+              <span className="h-px flex-1 bg-border" />
             </div>
 
             <button
               type="button"
               disabled
-              className="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-full border border-[#2a1a10]/15 bg-white/70 px-6 py-3.5 text-sm font-semibold text-[#2a1a10]/40"
+              className="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-md border border-border bg-surface-2/60 px-5 py-2.5 text-sm font-medium text-subtle"
             >
-              <span className="font-mono text-xs uppercase tracking-widest">Email · coming soon</span>
+              <span className={`${MONO} text-[11px]`}>email · coming soon</span>
             </button>
 
-            <p className="mt-7 text-center text-xs text-[#2a1a10]/55">
+            <p className="mt-7 text-center text-[13px] text-subtle">
               By continuing you agree to our{" "}
-              <a href="#" className="underline underline-offset-4">Terms</a> and{" "}
-              <a href="#" className="underline underline-offset-4">Privacy Policy</a>.
+              <a href="#" className="text-fg underline underline-offset-4 hover:text-primary">
+                Terms
+              </a>{" "}
+              and{" "}
+              <a href="#" className="text-fg underline underline-offset-4 hover:text-primary">
+                Privacy Policy
+              </a>
+              .
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-3">
+          <div className="mt-6 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-surface">
             {[
               { k: "30s", v: "to first resume" },
               { k: "$0", v: "during beta" },
               { k: "98%", v: "ATS pass-rate" },
             ].map((t) => (
-              <div
-                key={t.v}
-                className="rounded-2xl border border-[#2a1a10]/10 bg-white/45 p-4 text-center backdrop-blur"
-              >
-                <div className={`${HEAD} text-2xl italic`} style={{ color: TINT }}>
-                  {t.k}
-                </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-widest text-[#2a1a10]/55">
-                  {t.v}
-                </div>
+              <div key={t.v} className="p-3 text-center">
+                <div className="font-display text-xl text-fg">{t.k}</div>
+                <div className="mt-0.5 text-[12px] text-subtle">{t.v}</div>
               </div>
             ))}
           </div>
