@@ -56,6 +56,15 @@ function fakeAi(): AiAdapter & { calls: number; lastPrompt: string | null } {
       adapter.lastPrompt = prompt;
       return { body: "Dear Hiring Team,\n\nGenerated body.\n\nSincerely,\nCandidate" };
     },
+    async generateQaItems() {
+      throw new Error("not used");
+    },
+    async extractTopics() {
+      throw new Error("not used");
+    },
+    async tailorResume() {
+      throw new Error("not used");
+    },
   };
   return adapter;
 }
@@ -126,7 +135,18 @@ describe("tailorCoverLetter — happy path", () => {
 
   it("empty AI output → INTERNAL_SERVER_ERROR", async () => {
     const repos = fakeRepos();
-    const ai: AiAdapter = { generateCoverLetter: async () => ({ body: "   " }) };
+    const ai: AiAdapter = {
+      generateCoverLetter: async () => ({ body: "   " }),
+      generateQaItems: async () => {
+        throw new Error("not used");
+      },
+      extractTopics: async () => {
+        throw new Error("not used");
+      },
+      tailorResume: async () => {
+        throw new Error("not used");
+      },
+    };
     await expect(
       tailorCoverLetter(
         { userId: "u1", resumeId: "r1", jobId: "j1", tone: "professional" },
