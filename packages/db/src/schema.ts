@@ -116,6 +116,29 @@ export const coverLetters = sqliteTable(
   }),
 );
 
+export const tailoredResumes = sqliteTable(
+  "tailored_resumes",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sourceResumeId: text("source_resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    strategy: text("strategy").notNull(),
+    json: text("json", { mode: "json" }).notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => ({
+    userIdx: index("tailored_resumes_user_idx").on(t.userId),
+    pairIdx: index("tailored_resumes_pair_idx").on(t.sourceResumeId, t.jobId),
+  }),
+);
+
 export const qaSets = sqliteTable(
   "qa_sets",
   {
@@ -174,3 +197,5 @@ export type CoverLetterRow = typeof coverLetters.$inferSelect;
 export type NewCoverLetterRow = typeof coverLetters.$inferInsert;
 export type QaSetRow = typeof qaSets.$inferSelect;
 export type TopicSetRow = typeof topicSets.$inferSelect;
+export type TailoredResumeRow = typeof tailoredResumes.$inferSelect;
+export type NewTailoredResumeRow = typeof tailoredResumes.$inferInsert;

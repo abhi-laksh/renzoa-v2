@@ -96,3 +96,18 @@ export const resumeRowSchema = z.object({
 });
 
 export type ResumeRow = z.infer<typeof resumeRowSchema>;
+
+export const TAILOR_STRATEGIES = ["ats-keyword", "narrative", "concise"] as const;
+
+export const tailorResumeInput = z.object({
+  resumeId: z.string().min(1),
+  jobId: z.string().min(1),
+  strategy: z.enum(TAILOR_STRATEGIES),
+});
+export type TailorResumeInput = z.infer<typeof tailorResumeInput>;
+
+export const tailorResumeOutput = z.object({
+  tailoredResumeId: z.string(),
+  resume: resumeJsonSchema,
+});
+export type TailorResumeOutput = z.infer<typeof tailorResumeOutput>;

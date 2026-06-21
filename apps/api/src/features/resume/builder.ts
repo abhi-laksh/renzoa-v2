@@ -125,6 +125,18 @@ export class ResumeBuilder {
     return this;
   }
 
+  getWork(index: number): WorkEntry | undefined {
+    return this.state.work[index];
+  }
+
+  replaceWorkAt(index: number, entry: WorkEntry): this {
+    if (index < 0 || index >= this.state.work.length) {
+      throw new Error(`INVALID_WORK_INDEX: ${index}`);
+    }
+    this.state.work[index] = workEntrySchema.parse(entry);
+    return this;
+  }
+
   addEducation(entry: EducationEntry): this {
     const parsed = educationEntrySchema.safeParse(entry);
     if (!parsed.success) {
