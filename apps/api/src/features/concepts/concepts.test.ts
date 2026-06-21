@@ -13,6 +13,12 @@ function adapterReturning(topics: string[]): AiAdapter {
     async extractTopics() {
       return { topics } as never;
     },
+    async generateCoverLetter() {
+      throw new Error("not used");
+    },
+    async tailorResume() {
+      throw new Error("not used");
+    },
   };
 }
 
@@ -154,6 +160,12 @@ describe("concepts.extract — edge cases", () => {
       },
       async extractTopics() {
         throw new Error("schema mismatch after retry");
+      },
+      async generateCoverLetter() {
+        throw new Error("not used");
+      },
+      async tailorResume() {
+        throw new Error("not used");
       },
     };
     const harness = await startHarness({ ai: failingAdapter });

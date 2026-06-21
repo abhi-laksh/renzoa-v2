@@ -15,6 +15,15 @@ function recordingAi(body = "Dear Hiring Team,\n\nGenerated cover letter body.\n
       aiCalls.push({ prompt });
       return { body };
     },
+    async generateQaItems() {
+      throw new Error("not used");
+    },
+    async extractTopics() {
+      throw new Error("not used");
+    },
+    async tailorResume() {
+      throw new Error("not used");
+    },
   };
 }
 
