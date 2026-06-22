@@ -5,6 +5,7 @@ import { createKv, type KvCache } from "../adapters/kv";
 import { verifySession, SESSION_COOKIE_NAME } from "../features/auth/service";
 import { AuthRepository } from "../features/auth/repository";
 import { UploadRepository } from "../features/upload/repository";
+import { ResumeRepository } from "../features/resume/repository";
 import { JobsRepository } from "../features/jobs/repository";
 import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
 import type { User } from "../features/auth/schema";
@@ -37,6 +38,7 @@ export interface AppContext {
   user: User | null;
   authRepo: AuthRepository;
   uploadRepo: UploadRepository;
+  resumeRepo: ResumeRepository;
   jobsRepo: JobsRepository;
   artifactsRepo: ArtifactsRepository;
   ai: AiAdapter;
@@ -76,6 +78,7 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
     const kv = overrides.kv ?? createKv(env.KV);
     const authRepo = new AuthRepository(db);
     const uploadRepo = new UploadRepository(db);
+    const resumeRepo = new ResumeRepository(db);
     const jobsRepo = new JobsRepository(db);
     const artifactsRepo = new ArtifactsRepository(db);
 
@@ -103,6 +106,7 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       user,
       authRepo,
       uploadRepo,
+      resumeRepo,
       jobsRepo,
       artifactsRepo,
       ai,

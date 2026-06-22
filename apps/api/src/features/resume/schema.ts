@@ -96,3 +96,49 @@ export const resumeRowSchema = z.object({
 });
 
 export type ResumeRow = z.infer<typeof resumeRowSchema>;
+
+export const listResumesInput = z.object({
+  cursor: z.string().optional(),
+  limit: z.number().int().min(1).max(100).default(20),
+});
+
+export const resumeSummarySchema = z.object({
+  id: z.string(),
+  uploadId: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  name: z.string().nullable(),
+  headline: z.string().nullable(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const listResumesOutput = z.object({
+  items: z.array(resumeSummarySchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const resumeDetailSchema = z.object({
+  id: z.string(),
+  uploadId: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  data: resumeJsonSchema.nullable(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const getResumeInput = z.object({ resumeId: z.string().min(1) });
+export const getByUploadIdInput = z.object({ uploadId: z.string().min(1) });
+
+export const resumeStatusInput = z.object({ uploadId: z.string().min(1) });
+
+export const resumeStatusOutput = z.object({
+  uploadId: z.string(),
+  status: z.enum(["queued", "processing", "parsed", "failed", "failed_to_enqueue"]),
+  error: z.string().nullable(),
+  resumeId: z.string().nullable(),
+});
+
+export type ResumeSummary = z.infer<typeof resumeSummarySchema>;
+export type ListResumesOutput = z.infer<typeof listResumesOutput>;
+export type ResumeDetail = z.infer<typeof resumeDetailSchema>;
+export type ResumeStatusOutput = z.infer<typeof resumeStatusOutput>;

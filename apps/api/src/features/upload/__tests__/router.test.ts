@@ -46,6 +46,8 @@ function makeCtx(overrides: Partial<AppContext> = {}): AppContext {
     findById: vi.fn(async () => null),
   } as never;
 
+  const resumeRepo = {} as never;
+
   return {
     honoCtx: {} as never,
     env,
@@ -59,6 +61,7 @@ function makeCtx(overrides: Partial<AppContext> = {}): AppContext {
     },
     authRepo: {} as never,
     uploadRepo,
+    resumeRepo,
     ...overrides,
   };
 }
