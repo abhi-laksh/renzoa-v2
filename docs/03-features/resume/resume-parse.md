@@ -128,7 +128,7 @@ Surfaced as the upload + status-polling experience in [[web]] under the resumes 
 - Hooks:
   - [[apps/web/hooks/useUpload.ts]] — see [[feature-upload-pdf]].
   - [[apps/web/hooks/useResumeStatus.ts]] — polls until terminal status, with backoff.
-- tRPC procedures consumed: `resume.list`, `resume.get`, `resume.getByUploadId`, `resume.status` — all on [[apps/api/src/features/resume/router.ts]].
+- tRPC procedures consumed: `resume.list`, `resume.get`, `resume.getByUploadId`, `resume.status` — all on [[apps/api/src/features/resume/router.ts]]. **Implemented** (api side); web consumers (`ResumeUploader`, `ResumeList`, `useResumeStatus`) are still pending.
 - On `parsed`: optimistic insert into `resume.list` cache + redirect to `/resumes/<id>/edit`.
 - Tests: [[test-upload-and-poll]].
 

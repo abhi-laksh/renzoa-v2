@@ -1,11 +1,63 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, lt, or, type SQL } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
 import { resumes, type ResumeRow } from "../../db/schema";
 import type { ResumeJson } from "./schema";
 
+export interface ListPage {
+  items: ResumeRow[];
+  nextCursor: string | null;
+}
+
+function encodeCursor(row: ResumeRow): string {
+  return btoa(`${row.createdAt}:${row.id}`);
+}
+
+function decodeCursor(cursor: string): { createdAt: number; id: string } | null {
+  try {
+    const decoded = atob(cursor);
+    const [createdAt, id] = decoded.split(":");
+    const ts = Number(createdAt);
+    if (!Number.isFinite(ts) || !id) return null;
+    return { createdAt: ts, id };
+  } catch {
+    return null;
+  }
+}
+
 export class ResumeRepository {
   constructor(private db: DrizzleD1) {}
+
+  async list(userId: string, limit: number, cursor?: string): Promise<ListPage> {
+    const decoded = cursor ? decodeCursor(cursor) : null;
+    const conds: SQL[] = [eq(resumes.userId, userId)];
+    if (decoded) {
+      const olderTs = lt(resumes.createdAt, decoded.createdAt);
+      const sameTsTiebreak = and(
+        eq(resumes.createdAt, decoded.createdAt),
+        lt(resumes.id, decoded.id),
+      );
+      const after = or(olderTs, sameTsTiebreak);
+      if (!after) {
+        throw new Error("cursor predicate build failed");
+      }
+      conds.push(after);
+    }
+    const rows = await this.db
+      .select()
+      .from(resumes)
+      .where(and(...conds))
+      .orderBy(desc(resumes.createdAt), desc(resumes.id))
+      .limit(limit + 1);
+
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const last = page[page.length - 1];
+    return {
+      items: page,
+      nextCursor: hasMore && last ? encodeCursor(last) : null,
+    };
+  }
 
   async getById(userId: string, resumeId: string): Promise<ResumeRow | null> {
     const rows = await this.db
