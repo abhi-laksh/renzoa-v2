@@ -2,7 +2,7 @@
 id: "feature-jobs"
 type: "feature"
 name: "Jobs (user-saved JDs)"
-status: "planned"
+status: "implemented"
 priority: "p1"
 summary: "CRUD over user-saved jobs / JDs. Provides the JD input consumed by tailoring, cover letter, interview Q&A, and concept extraction features."
 domain: "jobs"
@@ -108,6 +108,8 @@ CRUD UI for stored jobs/JDs in [[web]].
   - [[apps/web/features/jobs/components/JobDetailView.tsx]] — surfaces `attachArtifact` results.
 - Forms: `JobForm` ([[apps/web/features/jobs/lib/job.schema.ts]]) → `jobs.create` / `jobs.update` on [[apps/api/src/features/jobs/router.ts]].
 - tRPC procedures consumed: `jobs.create`, `jobs.list`, `jobs.get`, `jobs.delete`, `jobs.attachArtifact` — on [[apps/api/src/features/jobs/router.ts]].
+
+**Implemented**: list/new/detail routes, `JobCard`/`JobList`/`JobForm`/`JobDetailView` components, and `job.schema.ts` are live. `jobs.update` is not part of the API surface, so `JobForm` only drives `jobs.create`; an edit flow is a follow-up once `jobs.update` exists.
 
 ## Notes
 
