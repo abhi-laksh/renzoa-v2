@@ -9,6 +9,7 @@ import {
   workEntrySchema,
   type Basics,
   type CertificationEntry,
+  type Edit,
   type EducationEntry,
   type LanguageEntry,
   type ProjectEntry,
@@ -177,6 +178,18 @@ export class ResumeBuilder {
     return this;
   }
 
+  replaceWorkAt(index: number, entry: WorkEntry): this {
+    if (index < 0 || index >= this.state.work.length) {
+      throw new Error(`INVALID_WORK_INDEX: ${index}`);
+    }
+    const parsed = workEntrySchema.safeParse(entry);
+    if (!parsed.success) {
+      throw new Error(`INVALID_WORK_EDIT: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    }
+    this.state.work[index] = parsed.data;
+    return this;
+  }
+
   addSkill(skill: string | string[]): this {
     const incoming = Array.isArray(skill) ? skill : [skill];
     const seen = new Set(this.state.skills.map((s) => s.toLowerCase()));
@@ -219,5 +232,45 @@ export class ResumeBuilder {
       ...this.snapshot(),
       parseStatus: "partial",
     });
+  }
+}
+
+export function seedResumeBuilder(base: ResumeJson): ResumeBuilder {
+  const builder = new ResumeBuilder();
+  builder.setBasics(base.basics);
+  builder.mergeLinks(base.basics.links ?? []);
+  base.work.forEach((entry) => builder.addWork(entry));
+  base.education.forEach((entry) => builder.addEducation(entry));
+  base.projects.forEach((entry) => builder.addProject(entry));
+  base.certifications.forEach((entry) => builder.addCertification(entry));
+  base.languages.forEach((entry) => builder.addLanguage(entry));
+  builder.addSkill(base.skills);
+  return builder;
+}
+
+// Strategy decides *what* to change; builder enforces *how* to construct safely.
+// Throws on an invalid edit so the caller can fall back to the base value (see ec-tailor-edit-violates-schema).
+export function applyEdit(builder: ResumeBuilder, base: ResumeJson, edit: Edit): void {
+  switch (edit.op) {
+    case "rewriteSummary": {
+      const parsed = basicsSchema.shape.summary.safeParse(edit.value);
+      if (!parsed.success) {
+        throw new Error(`INVALID_SUMMARY: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+      }
+      builder.setBasics({ ...base.basics, summary: parsed.data });
+      return;
+    }
+    case "replaceWork": {
+      const baseEntry = base.work[edit.index];
+      if (!baseEntry) {
+        throw new Error(`INVALID_WORK_INDEX: ${edit.index}`);
+      }
+      builder.replaceWorkAt(edit.index, { ...baseEntry, ...edit.value });
+      return;
+    }
+    case "addSkill": {
+      builder.addSkill(edit.value);
+      return;
+    }
   }
 }
