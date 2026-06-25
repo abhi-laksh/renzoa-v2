@@ -162,6 +162,30 @@ export const topicSets = sqliteTable(
   }),
 );
 
+export const tailoredResumes = sqliteTable(
+  "tailored_resumes",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sourceResumeId: text("source_resume_id")
+      .notNull()
+      .references(() => resumes.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    strategy: text("strategy").notNull(),
+    json: text("json").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => ({
+    userIdx: index("tailored_resumes_user_idx").on(t.userId),
+    sourceResumeIdx: index("tailored_resumes_source_resume_idx").on(t.sourceResumeId),
+    jobIdx: index("tailored_resumes_job_idx").on(t.jobId),
+  }),
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type UploadRow = typeof uploads.$inferSelect;
@@ -174,3 +198,5 @@ export type CoverLetterRow = typeof coverLetters.$inferSelect;
 export type NewCoverLetterRow = typeof coverLetters.$inferInsert;
 export type QaSetRow = typeof qaSets.$inferSelect;
 export type TopicSetRow = typeof topicSets.$inferSelect;
+export type TailoredResumeRow = typeof tailoredResumes.$inferSelect;
+export type NewTailoredResumeRow = typeof tailoredResumes.$inferInsert;

@@ -1,4 +1,6 @@
+import { and, eq } from "drizzle-orm";
 import type { DrizzleD1 } from "../../db/client";
+import { coverLetters, qaSets, tailoredResumes, topicSets } from "../../db/schema";
 
 export interface ArtifactRef {
   id: string;
@@ -13,14 +15,33 @@ export interface JobArtifacts {
 }
 
 export class ArtifactsRepository {
-  constructor(private _db: DrizzleD1) {}
+  constructor(private db: DrizzleD1) {}
 
-  async findByJobId(_userId: string, _jobId: string): Promise<JobArtifacts> {
+  async findByJobId(userId: string, jobId: string): Promise<JobArtifacts> {
+    const [tailored, letters, qa, topics] = await Promise.all([
+      this.db
+        .select({ id: tailoredResumes.id, createdAt: tailoredResumes.createdAt })
+        .from(tailoredResumes)
+        .where(and(eq(tailoredResumes.userId, userId), eq(tailoredResumes.jobId, jobId))),
+      this.db
+        .select({ id: coverLetters.id, createdAt: coverLetters.createdAt })
+        .from(coverLetters)
+        .where(and(eq(coverLetters.userId, userId), eq(coverLetters.jobId, jobId))),
+      this.db
+        .select({ id: qaSets.id, createdAt: qaSets.createdAt })
+        .from(qaSets)
+        .where(and(eq(qaSets.userId, userId), eq(qaSets.jobId, jobId))),
+      this.db
+        .select({ id: topicSets.id, createdAt: topicSets.createdAt })
+        .from(topicSets)
+        .where(and(eq(topicSets.userId, userId), eq(topicSets.jobId, jobId))),
+    ]);
+
     return {
-      tailoredResumes: [],
-      coverLetters: [],
-      qaSets: [],
-      topicSets: [],
+      tailoredResumes: tailored,
+      coverLetters: letters,
+      qaSets: qa,
+      topicSets: topics,
     };
   }
 }
