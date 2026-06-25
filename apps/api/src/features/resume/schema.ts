@@ -96,3 +96,47 @@ export const resumeRowSchema = z.object({
 });
 
 export type ResumeRow = z.infer<typeof resumeRowSchema>;
+
+export const tailorStrategyName = z.enum(["ats-keyword", "narrative", "concise"]);
+export type TailorStrategyName = z.infer<typeof tailorStrategyName>;
+
+export const editSchema = z.discriminatedUnion("op", [
+  z.object({
+    op: z.literal("rewriteSummary"),
+    value: z.string().min(1).max(4000),
+  }),
+  z.object({
+    op: z.literal("replaceWork"),
+    index: z.number().int().min(0),
+    value: z.object({
+      title: z.string().min(1).max(200).optional(),
+      location: z.string().max(200).optional(),
+      startDate: z.string().max(32).optional(),
+      endDate: z.string().max(32).optional(),
+      description: z.string().max(8000).optional(),
+    }),
+  }),
+  z.object({
+    op: z.literal("addSkill"),
+    value: z.string().min(1).max(120),
+  }),
+]);
+export type Edit = z.infer<typeof editSchema>;
+
+export const editsEnvelopeSchema = z.object({
+  edits: z.array(editSchema).max(40),
+});
+export type EditsEnvelope = z.infer<typeof editsEnvelopeSchema>;
+
+export const tailorResumeInput = z.object({
+  resumeId: z.string().min(1),
+  jobId: z.string().min(1),
+  strategy: tailorStrategyName.optional().default("ats-keyword"),
+});
+export type TailorResumeInput = z.infer<typeof tailorResumeInput>;
+
+export const tailorResumeOutput = z.object({
+  tailoredResumeId: z.string(),
+  strategy: tailorStrategyName,
+  resume: resumeJsonSchema,
+});

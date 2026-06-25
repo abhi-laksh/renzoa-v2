@@ -1,0 +1,22 @@
+import { protectedProcedure } from "../../trpc/trpc";
+import { createAiAdapter } from "../../adapters/ai";
+import { JobsRepository } from "../jobs/repository";
+import { ResumeRepository } from "./repository";
+import { tailorResume } from "./service";
+import { tailorResumeInput, tailorResumeOutput } from "./schema";
+
+export const tailorResumeProcedure = protectedProcedure
+  .input(tailorResumeInput)
+  .output(tailorResumeOutput)
+  .mutation(async ({ input, ctx }) => {
+    const deps = {
+      resumeRepo: new ResumeRepository(ctx.db),
+      jobsRepo: new JobsRepository(ctx.db),
+      ai: ctx.ai ?? createAiAdapter({ ENV: ctx.env.ENV }),
+      userId: ctx.user.id,
+    };
+    return tailorResume(
+      { resumeId: input.resumeId, jobId: input.jobId, strategy: input.strategy },
+      deps,
+    );
+  });
