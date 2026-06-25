@@ -13,6 +13,9 @@ function adapterReturning(topics: string[]): AiAdapter {
     async extractTopics() {
       return { topics } as never;
     },
+    async tailorResume() {
+      throw new Error("not supported in this test");
+    },
   };
 }
 
@@ -154,6 +157,9 @@ describe("concepts.extract — edge cases", () => {
       },
       async extractTopics() {
         throw new Error("schema mismatch after retry");
+      },
+      async tailorResume() {
+        throw new Error("not supported in this test");
       },
     };
     const harness = await startHarness({ ai: failingAdapter });

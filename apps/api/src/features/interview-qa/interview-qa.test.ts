@@ -21,6 +21,9 @@ function adapterReturning(items: ReturnType<typeof fakeQaItems>): AiAdapter {
     async extractTopics() {
       return { topics: [] } as never;
     },
+    async tailorResume() {
+      throw new Error("not supported in this test");
+    },
   };
 }
 
@@ -206,6 +209,9 @@ describe("interviewQa.generate — edge cases", () => {
       },
       async extractTopics() {
         return { topics: [] } as never;
+      },
+      async tailorResume() {
+        throw new Error("not supported in this test");
       },
     };
     const harness = await startHarness({ ai: failingAdapter });
