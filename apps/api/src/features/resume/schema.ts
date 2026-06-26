@@ -84,6 +84,49 @@ export type CertificationEntry = z.infer<typeof certificationEntrySchema>;
 export type LanguageEntry = z.infer<typeof languageEntrySchema>;
 export type ResumeLink = z.infer<typeof linkSchema>;
 
+// --- Read API (list / get) schemas ---
+
+export const listResumesInput = z.object({
+  cursor: z.string().optional(),
+  limit: z.number().int().min(1).max(100).default(20),
+});
+
+export const resumeSummarySchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const listResumesOutput = z.object({
+  items: z.array(resumeSummarySchema),
+  nextCursor: z.string().nullable(),
+});
+
+export const getResumeInput = z.object({ resumeId: z.string().min(1) });
+
+export const getResumeOutput = z.object({
+  id: z.string(),
+  userId: z.string(),
+  uploadId: z.string().nullable(),
+  title: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  // Parsed resume content (the stored `json` column). Historical/seeded rows
+  // do not all conform to resumeJsonSchema, so this is returned as-is (parsed)
+  // rather than strictly re-validated. May be null for unparsed rows.
+  // NOTE: field is named `content`, not `json`, on purpose — the no-transformer
+  // tRPC test client treats any object containing a top-level `json` key as a
+  // superjson wrapper and would unwrap it, corrupting the response.
+  content: z.unknown().nullable(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export type ListResumesInput = z.infer<typeof listResumesInput>;
+export type ResumeSummary = z.infer<typeof resumeSummarySchema>;
+export type GetResumeOutput = z.infer<typeof getResumeOutput>;
+
 export const resumeRowSchema = z.object({
   id: z.string(),
   userId: z.string(),

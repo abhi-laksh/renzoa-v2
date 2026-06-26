@@ -28,9 +28,11 @@ const SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS resumes (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
-    upload_id TEXT NOT NULL UNIQUE,
-    json TEXT NOT NULL,
-    parse_status TEXT NOT NULL,
+    upload_id TEXT UNIQUE,
+    json TEXT,
+    parse_status TEXT,
+    title TEXT,
+    content TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   );

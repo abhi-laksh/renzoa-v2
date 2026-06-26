@@ -23,7 +23,7 @@ export class ResumeBuilder {
 
   buildPartial(): ResumeJsonWithStatus {
     return ResumeJsonWithStatusSchema.parse({
-      basics: this.data.basics ?? { name: "" },
+      basics: { name: "", ...this.data.basics },
       work: this.data.work ?? [],
       education: this.data.education ?? [],
       skills: this.data.skills ?? [],

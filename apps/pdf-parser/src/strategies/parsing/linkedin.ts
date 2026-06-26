@@ -1,11 +1,11 @@
 import type { ParsingStrategy } from "./index";
 import type { PdfParseJob } from "../../schema/queue-message";
 import type { Env } from "../../types";
-import { createR2Adapter } from "../../adapters/r2";
+import type { PipelineDeps } from "../../pipeline/deps";
 import { PermanentError } from "../../pipeline/errors";
 
 export class LinkedInParsingStrategy implements ParsingStrategy {
-  async extract(job: PdfParseJob, env: Env): Promise<string> {
+  async extract(job: PdfParseJob, env: Env, deps: PipelineDeps): Promise<string> {
     if (job.type !== "linkedin") throw new Error("LinkedInParsingStrategy called with non-linkedin job");
 
     // small payload stored in KV by api during /linkedin sync
@@ -17,8 +17,7 @@ export class LinkedInParsingStrategy implements ParsingStrategy {
 
     // oversized payload stored in R2
     if (job.r2Key) {
-      const r2 = createR2Adapter(env.R2);
-      const bytes = await r2.getUpload(job.r2Key);
+      const bytes = await deps.r2.getUpload(job.r2Key);
       if (bytes.byteLength > 512 * 1024) {
         throw new PermanentError(`LinkedIn R2 payload too large: ${bytes.byteLength} bytes`);
       }

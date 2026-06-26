@@ -1,11 +1,12 @@
 import type { PdfParseJob } from "../../schema/queue-message";
 import type { Env } from "../../types";
+import type { PipelineDeps } from "../../pipeline/deps";
 import { PermanentError } from "../../pipeline/errors";
 import { PdfParsingStrategy } from "./pdf";
 import { LinkedInParsingStrategy } from "./linkedin";
 
 export interface ParsingStrategy {
-  extract(job: PdfParseJob, env: Env): Promise<string>;
+  extract(job: PdfParseJob, env: Env, deps: PipelineDeps): Promise<string>;
 }
 
 const registry: Record<string, ParsingStrategy> = {

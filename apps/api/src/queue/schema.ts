@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const pdfParseJobSchema = z.object({
-  type: z.literal("pdf-parse"),
+  type: z.literal("pdf"),
   uploadId: z.string(),
   userId: z.string(),
   r2Key: z.string(),

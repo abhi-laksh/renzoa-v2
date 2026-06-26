@@ -74,10 +74,10 @@ describe("upload.resume — e2e (real DB, real HTTP)", () => {
     expect(h.files.puts[0].key).toBe(rows[0].fileKey);
     expect(h.files.puts[0].contentType).toBe("application/pdf");
 
-    // Queue message captured with pdf-parse job shape
+    // Queue message captured with pdf parse job shape (consumed by pdf-parser worker)
     expect(h.queue.messages).toHaveLength(1);
     const job = h.queue.messages[0] as PdfParseJob;
-    expect(job.type).toBe("pdf-parse");
+    expect(job.type).toBe("pdf");
     expect(job.uploadId).toBe(uploadId);
     expect(job.userId).toBe(h.ids.userId);
     expect(job.r2Key).toBe(rows[0].fileKey);

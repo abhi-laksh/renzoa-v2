@@ -1,20 +1,10 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { env } from "cloudflare:test";
-import worker from "../../index";
+import { handleQueueBatch } from "../../index";
 import { makeBatch } from "../helpers/batch";
 import { seedUpload, getUploadRow, getResumeRow, clearTables } from "../helpers/db";
-import { sampleResumeJson } from "../helpers/fixtures";
+import { makeDeps } from "../helpers/deps";
 import type { Env } from "../../types";
-
-vi.mock("../../adapters/ai", () => ({
-  createAiAdapter: () => ({ structureResume: vi.fn().mockResolvedValue(sampleResumeJson) }),
-}));
-vi.mock("../../adapters/pdf", () => ({
-  createPdfAdapter: () => ({ extractText: vi.fn().mockResolvedValue("Extracted resume text content") }),
-}));
-vi.mock("../../adapters/r2", () => ({
-  createR2Adapter: () => ({ getUpload: vi.fn().mockResolvedValue(new ArrayBuffer(512)) }),
-}));
 
 const testEnv = env as unknown as Env;
 
@@ -28,7 +18,7 @@ describe("happy path — pdf job", () => {
       { type: "pdf", uploadId: "upload-1", userId: "user-1", r2Key: "uploads/user-1/file.pdf" },
     ]);
 
-    await worker.queue(batch as any, testEnv);
+    await handleQueueBatch(batch as any, testEnv, makeDeps());
 
     expect(batch.messages[0].ack).toHaveBeenCalledOnce();
     expect(batch.messages[0].retry).not.toHaveBeenCalled();
@@ -51,7 +41,7 @@ describe("happy path — pdf job", () => {
       { type: "pdf", uploadId: "upload-3", userId: "user-1", r2Key: "uploads/user-1/b.pdf" },
     ]);
 
-    await worker.queue(batch as any, testEnv);
+    await handleQueueBatch(batch as any, testEnv, makeDeps());
 
     expect(batch.messages[0].ack).toHaveBeenCalledOnce();
     expect(batch.messages[1].ack).toHaveBeenCalledOnce();

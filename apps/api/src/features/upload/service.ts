@@ -64,7 +64,7 @@ export async function uploadResumePdf(
   });
 
   const job = pdfParseJobSchema.parse({
-    type: "pdf-parse",
+    type: "pdf",
     uploadId,
     userId: args.userId,
     r2Key,

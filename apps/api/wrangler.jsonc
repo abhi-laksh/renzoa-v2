@@ -36,15 +36,10 @@
     "producers": [
       {
         "binding": "TASK_QUEUE",
-        "queue": "renzoa-queue"
-      }
-    ],
-    "consumers": [
-      {
-        "queue": "renzoa-queue",
-        "max_batch_size": 10,
-        "max_batch_timeout": 5
+        "queue": "pdf-parse-queue"
       }
     ]
+    // No consumer: pdf-parse-queue is consumed by the pdf-parser worker
+    // (apps/pdf-parser). api is producer-only for the parse pipeline.
   }
 }

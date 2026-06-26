@@ -4,12 +4,16 @@ import type { Env } from "../types";
 import { createDb } from "../db/client";
 import { UploadRepository } from "../db/repositories/upload";
 import { ResumeRepository } from "../db/repositories/resume";
-import { createAiAdapter } from "../adapters/ai";
 import { getParsingStrategy } from "../strategies/parsing/index";
 import { ResumeBuilder } from "../features/resume/builder";
+import { buildDeps, type PipelineDeps } from "./deps";
 import { PermanentError, isPermanentError } from "./errors";
 
-export async function runPipeline(job: PdfParseJob, env: Env): Promise<void> {
+export async function runPipeline(
+  job: PdfParseJob,
+  env: Env,
+  deps: PipelineDeps = buildDeps(env),
+): Promise<void> {
   const db = createDb(env.DB);
   const uploadRepo = new UploadRepository(db);
   const resumeRepo = new ResumeRepository(db);
@@ -19,10 +23,9 @@ export async function runPipeline(job: PdfParseJob, env: Env): Promise<void> {
 
   try {
     const strategy = getParsingStrategy(job.type);
-    const text = await strategy.extract(job, env);
+    const text = await strategy.extract(job, env, deps);
 
-    const ai = createAiAdapter(env.OPENAI_API_KEY, env.AI_MODEL ?? "gpt-4o-mini");
-    const resumeJson = await ai.structureResume(text);
+    const resumeJson = await deps.ai.structureResume(text);
 
     const builder = new ResumeBuilder();
     builder.setAll(resumeJson);

@@ -1,20 +1,10 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { env } from "cloudflare:test";
-import worker from "../../index";
+import { handleQueueBatch } from "../../index";
 import { makeBatch } from "../helpers/batch";
-import { seedUpload, getUploadRow, getResumeRow, clearTables } from "../helpers/db";
-import { sampleResumeJson } from "../helpers/fixtures";
+import { seedUpload, getUploadRow, clearTables } from "../helpers/db";
+import { makeDeps } from "../helpers/deps";
 import type { Env } from "../../types";
-
-vi.mock("../../adapters/ai", () => ({
-  createAiAdapter: () => ({ structureResume: vi.fn().mockResolvedValue(sampleResumeJson) }),
-}));
-vi.mock("../../adapters/pdf", () => ({
-  createPdfAdapter: () => ({ extractText: vi.fn().mockResolvedValue("resume text") }),
-}));
-vi.mock("../../adapters/r2", () => ({
-  createR2Adapter: () => ({ getUpload: vi.fn().mockResolvedValue(new ArrayBuffer(100)) }),
-}));
 
 const testEnv = env as unknown as Env;
 
@@ -28,13 +18,13 @@ describe("message redelivery idempotency (ec-message-redelivery-idempotency)", (
 
     // first delivery
     const batch1 = makeBatch([job]);
-    await worker.queue(batch1 as any, testEnv);
+    await handleQueueBatch(batch1 as any, testEnv, makeDeps());
     expect(batch1.messages[0].ack).toHaveBeenCalledOnce();
     expect(await getUploadRow(env.DB, "upload-idempotent")).toMatchObject({ status: "parsed" });
 
     // second delivery (queue redelivers)
     const batch2 = makeBatch([job]);
-    await worker.queue(batch2 as any, testEnv);
+    await handleQueueBatch(batch2 as any, testEnv, makeDeps());
     expect(batch2.messages[0].ack).toHaveBeenCalledOnce();
 
     // still one resume row
@@ -52,8 +42,8 @@ describe("message redelivery idempotency (ec-message-redelivery-idempotency)", (
 
     // simulate two concurrent pipeline calls (both past the isTerminal gate)
     const [r1, r2] = await Promise.allSettled([
-      worker.queue(makeBatch([job]) as any, testEnv),
-      worker.queue(makeBatch([job]) as any, testEnv),
+      handleQueueBatch(makeBatch([job]) as any, testEnv, makeDeps()),
+      handleQueueBatch(makeBatch([job]) as any, testEnv, makeDeps()),
     ]);
 
     // at least one succeeded
