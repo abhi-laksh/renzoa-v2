@@ -38,5 +38,13 @@ const SCHEMA_SQL = `
 `;
 
 beforeAll(async () => {
-  await env.DB.exec(SCHEMA_SQL);
+  // D1.exec() requires one statement per line; multi-line DDL trips it
+  // ("incomplete input"). Split on ; and run each via prepare(), which
+  // handles multi-line statements.
+  const statements = SCHEMA_SQL.split(";")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  for (const stmt of statements) {
+    await env.DB.prepare(stmt).run();
+  }
 });
