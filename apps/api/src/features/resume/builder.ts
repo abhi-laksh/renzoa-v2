@@ -15,6 +15,7 @@ import {
   type ResumeJson,
   type WorkEntry,
 } from "./schema";
+import type { TailorEdit } from "./strategies/types";
 
 interface BuilderState {
   basics: Partial<Basics>;
@@ -177,6 +178,28 @@ export class ResumeBuilder {
     return this;
   }
 
+  setSummary(value: string): this {
+    const parsed = basicsSchema.shape.summary.safeParse(value);
+    if (!parsed.success) {
+      throw new Error(`INVALID_SUMMARY: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    }
+    this.state.basics.summary = parsed.data;
+    return this;
+  }
+
+  replaceWorkAt(index: number, value: Partial<WorkEntry>): this {
+    const current = this.state.work[index];
+    if (!current) {
+      throw new Error(`INVALID_WORK_INDEX: ${index}`);
+    }
+    const merged = workEntrySchema.safeParse({ ...current, ...value });
+    if (!merged.success) {
+      throw new Error(`INVALID_WORK_EDIT: ${merged.error.issues[0]?.message ?? "invalid"}`);
+    }
+    this.state.work[index] = merged.data;
+    return this;
+  }
+
   addSkill(skill: string | string[]): this {
     const incoming = Array.isArray(skill) ? skill : [skill];
     const seen = new Set(this.state.skills.map((s) => s.toLowerCase()));
@@ -219,5 +242,19 @@ export class ResumeBuilder {
       ...this.snapshot(),
       parseStatus: "partial",
     });
+  }
+}
+
+export function applyTailorEdit(builder: ResumeBuilder, edit: TailorEdit): void {
+  switch (edit.op) {
+    case "rewriteSummary":
+      builder.setSummary(edit.value);
+      return;
+    case "replaceWork":
+      builder.replaceWorkAt(edit.index, edit.value);
+      return;
+    case "addSkill":
+      builder.addSkill(edit.skill);
+      return;
   }
 }
