@@ -15,6 +15,15 @@ function recordingAi(body = "Dear Hiring Team,\n\nGenerated cover letter body.\n
       aiCalls.push({ prompt });
       return { body };
     },
+    async generateQaItems() {
+      throw new Error("not used in this test");
+    },
+    async extractTopics() {
+      throw new Error("not used in this test");
+    },
+    async tailorResume() {
+      throw new Error("not used in this test");
+    },
   };
 }
 
@@ -166,7 +175,20 @@ describe("cover-letter e2e", () => {
   });
 
   it("empty AI body → INTERNAL_SERVER_ERROR (no row persisted)", async () => {
-    h.setAi({ async generateCoverLetter() { return { body: "   " }; } });
+    h.setAi({
+      async generateCoverLetter() {
+        return { body: "   " };
+      },
+      async generateQaItems() {
+        throw new Error("not used in this test");
+      },
+      async extractTopics() {
+        throw new Error("not used in this test");
+      },
+      async tailorResume() {
+        throw new Error("not used in this test");
+      },
+    });
     const before = await h.db.select().from(coverLetters);
     const res = await call(
       "tailor.coverLetter",
@@ -181,7 +203,20 @@ describe("cover-letter e2e", () => {
 
   it("body cap: AI output > MAX_BODY_CHARS truncated to cap", async () => {
     const huge = "x".repeat(20000);
-    h.setAi({ async generateCoverLetter() { return { body: huge }; } });
+    h.setAi({
+      async generateCoverLetter() {
+        return { body: huge };
+      },
+      async generateQaItems() {
+        throw new Error("not used in this test");
+      },
+      async extractTopics() {
+        throw new Error("not used in this test");
+      },
+      async tailorResume() {
+        throw new Error("not used in this test");
+      },
+    });
     const res = await call(
       "tailor.coverLetter",
       { resumeId: h.ids.resumeId, jobId: h.ids.jobId, tone: "professional" },
