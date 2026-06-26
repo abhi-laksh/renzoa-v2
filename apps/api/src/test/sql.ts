@@ -66,6 +66,19 @@ CREATE INDEX cover_letters_user_idx ON cover_letters(user_id);
 CREATE INDEX cover_letters_resume_idx ON cover_letters(resume_id);
 CREATE INDEX cover_letters_job_idx ON cover_letters(job_id);
 
+CREATE TABLE tailored_resumes (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  source_resume_id TEXT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  strategy TEXT NOT NULL,
+  json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX tailored_resumes_user_idx ON tailored_resumes(user_id);
+CREATE INDEX tailored_resumes_source_resume_idx ON tailored_resumes(source_resume_id);
+CREATE INDEX tailored_resumes_job_idx ON tailored_resumes(job_id);
+
 CREATE TABLE qa_sets (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
