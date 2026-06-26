@@ -149,28 +149,30 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
     },
   ]);
 
+  const nowDate = new Date(now);
+
   await db.insert(schema.uploads).values([
     {
       id: uploadId,
       userId,
-      r2Key: `uploads/${userId}/${uploadId}.pdf`,
-      filename: "resume.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${userId}/${uploadId}.pdf`,
+      fileName: "resume.pdf",
+      fileSizeBytes: 12345,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: nowDate,
+      updatedAt: nowDate,
     },
     {
       id: otherUploadId,
       userId: otherUserId,
-      r2Key: `uploads/${otherUserId}/${otherUploadId}.pdf`,
-      filename: "other.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${otherUserId}/${otherUploadId}.pdf`,
+      fileName: "other.pdf",
+      fileSizeBytes: 12345,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: nowDate,
+      updatedAt: nowDate,
     },
   ]);
 
