@@ -4,6 +4,11 @@ export const googleSignInInput = z.object({
   code: z.string().min(10),
 });
 
+export const devSignInInput = z.object({
+  email: z.string().email(),
+  name: z.string().optional(),
+});
+
 export const userSchema = z.object({
   id: z.string(),
   email: z.string().email(),

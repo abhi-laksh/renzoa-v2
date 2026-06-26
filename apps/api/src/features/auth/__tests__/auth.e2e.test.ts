@@ -236,6 +236,74 @@ describe("auth.googleSignIn (callback flow)", () => {
   });
 });
 
+describe("auth.devSignIn (dev-only OAuth bypass)", () => {
+  // This server is configured WITHOUT a tRPC transformer, so a batched POST
+  // body is `{ "0": <input> }` (no `{json}` wrapper) and the response node is
+  // `{ result: { data: <value> } }`.
+  async function devSignIn(baseUrl: string, input: unknown) {
+    return request(baseUrl)
+      .post(`/trpc/auth.devSignIn?batch=1`)
+      .set("Content-Type", "application/json")
+      .send({ "0": input });
+  }
+
+  it("is FORBIDDEN when ENV !== 'dev'", async () => {
+    const harness = await startHarness(); // default ENV="test"
+    try {
+      const raw = await devSignIn(harness.baseUrl, { email: "nope@example.com" });
+      const body = Array.isArray(raw.body) ? raw.body[0] : raw.body;
+      expect(body?.error?.data?.code).toBe("FORBIDDEN");
+    } finally {
+      await harness.close();
+    }
+  });
+
+  it("creates a user + sets session cookie when ENV='dev'", async () => {
+    const harness = await startHarness({ envOverrides: { ENV: "dev" } });
+    try {
+      const before = await harness.db.select().from(users);
+      const raw = await devSignIn(harness.baseUrl, {
+        email: "devuser@example.com",
+        name: "Dev User",
+      });
+      expect(raw.status).toBe(200);
+
+      const body = raw.body[0];
+      expect(body.error).toBeUndefined();
+      const data = body.result.data;
+      expect(data.user.email).toBe("devuser@example.com");
+      expect(data.sessionToken).toBeTruthy();
+
+      const setCookie = raw.headers["set-cookie"];
+      const joined = Array.isArray(setCookie) ? setCookie.join("\n") : String(setCookie);
+      expect(joined).toContain(SESSION_COOKIE_NAME);
+
+      const after = await harness.db.select().from(users);
+      expect(after.length).toBe(before.length + 1);
+      const row = await harness.db
+        .select()
+        .from(users)
+        .where(eq(users.googleSub, "dev-devuser@example.com"));
+      expect(row).toHaveLength(1);
+    } finally {
+      await harness.close();
+    }
+  });
+
+  it("is idempotent — same email reuses the same user row", async () => {
+    const harness = await startHarness({ envOverrides: { ENV: "dev" } });
+    try {
+      const first = await devSignIn(harness.baseUrl, { email: "repeat@example.com" });
+      const second = await devSignIn(harness.baseUrl, { email: "repeat@example.com" });
+      expect(first.body[0].result.data.user.id).toBe(
+        second.body[0].result.data.user.id,
+      );
+    } finally {
+      await harness.close();
+    }
+  });
+});
+
 describe("auth — session rejection", () => {
   let harness: Harness;
 

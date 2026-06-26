@@ -73,6 +73,7 @@ export interface HarnessOpts {
   user?: User | null;
   files?: FakeR2Bucket;
   queue?: FakeQueue;
+  envOverrides?: Partial<Env>;
 }
 
 function makeFakeR2(): FakeR2Bucket {
@@ -173,7 +174,11 @@ function memKv(): KvCache {
   };
 }
 
-function buildEnv(files: R2Bucket, queue: Queue<unknown>): Env {
+function buildEnv(
+  files: R2Bucket,
+  queue: Queue<unknown>,
+  overrides: Partial<Env> = {},
+): Env {
   return {
     DB: undefined as unknown as D1Database,
     KV: undefined as unknown as KVNamespace,
@@ -188,6 +193,7 @@ function buildEnv(files: R2Bucket, queue: Queue<unknown>): Env {
     ENV: "test",
     LOG_LEVEL: "silent",
     APIFY_TOKEN: "test-apify-token",
+    ...overrides,
   };
 }
 
@@ -299,7 +305,7 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
 
   const files = opts.files ?? makeFakeR2();
   const queue = opts.queue ?? makeFakeQueue();
-  const env = buildEnv(files, queue as unknown as Queue<unknown>);
+  const env = buildEnv(files, queue as unknown as Queue<unknown>, opts.envOverrides);
   const kv = memKv();
   const authRepo = new AuthRepository(db);
   const userRow = await authRepo.findById(userId);

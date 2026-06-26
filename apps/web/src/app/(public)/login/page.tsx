@@ -3,6 +3,7 @@ import { brand } from "@/components/landing/content";
 import { Aurora } from "@/components/site/aurora";
 import { HEAD, TINT, TINT_SOFT, SHADOW_FLOAT } from "@/components/site/theme";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
+import { DevSignInButton } from "@/features/auth/components/DevSignInButton";
 
 export const metadata = {
   title: `Sign in — ${brand.name}`,
@@ -76,6 +77,8 @@ export default function LoginPage() {
             >
               <span className="font-mono text-xs uppercase tracking-widest">Email · coming soon</span>
             </button>
+
+            <DevSignInButton />
 
             <p className="mt-7 text-center text-xs text-[#2a1a10]/55">
               By continuing you agree to our{" "}
