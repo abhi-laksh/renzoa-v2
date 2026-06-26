@@ -81,14 +81,25 @@ export async function deleteJob(
 }
 
 export async function attachArtifact(
-  _repo: JobsRepository,
-  _userId: string,
-  _input: AttachArtifactInput,
-): Promise<never> {
-  throw new TRPCError({
-    code: "NOT_IMPLEMENTED",
-    message: "attachArtifact pending tailored entity tables",
-  });
+  repo: JobsRepository,
+  artifactsRepo: ArtifactsRepository,
+  userId: string,
+  input: AttachArtifactInput,
+): Promise<{ ok: true }> {
+  const job = await repo.getById(userId, input.jobId);
+  if (!job) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Job not found" });
+  }
+  const owned = await artifactsRepo.artifactOwnedByUser(
+    userId,
+    input.kind,
+    input.artifactId,
+  );
+  if (!owned) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Artifact not found" });
+  }
+  await artifactsRepo.link(userId, input.jobId, input.kind, input.artifactId);
+  return { ok: true };
 }
 
 export type { Job };

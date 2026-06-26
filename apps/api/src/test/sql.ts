@@ -90,4 +90,14 @@ CREATE TABLE topic_sets (
 );
 CREATE INDEX topic_sets_user_idx ON topic_sets(user_id);
 CREATE INDEX topic_sets_pair_idx ON topic_sets(resume_id, job_id);
+CREATE TABLE job_artifacts (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  artifact_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX job_artifacts_job_idx ON job_artifacts(job_id);
+CREATE UNIQUE INDEX job_artifacts_unique ON job_artifacts(job_id, kind, artifact_id);
 `;

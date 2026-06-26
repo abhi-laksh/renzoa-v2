@@ -233,17 +233,44 @@ describe("jobs — edge cases", () => {
     expect(unwrap<GetRes>(stillThere.body).id).toBe(jobId);
   });
 
-  it("attachArtifact returns NOT_IMPLEMENTED until tailored tables land", async () => {
-    const createRes = await call(h, "jobs.create", validJob, h.cookie);
-    const { jobId } = unwrap<CreateRes>(createRes.body);
+  it("attachArtifact links an owned artifact and jobs.get reflects it (idempotent)", async () => {
+    const { jobId } = unwrap<CreateRes>((await call(h, "jobs.create", validJob, h.cookie)).body);
+    // h.ids.resumeId is a resume owned by the harness user.
+    const input = { jobId, kind: "tailored_resume", artifactId: h.ids.resumeId };
 
+    const res = await call(h, "jobs.attachArtifact", input, h.cookie);
+    expect(res.status).toBe(200);
+    expect(unwrap<{ ok: true }>(res.body).ok).toBe(true);
+
+    // Idempotent: attaching again is a no-op, not a duplicate/error.
+    const again = await call(h, "jobs.attachArtifact", input, h.cookie);
+    expect(again.status).toBe(200);
+
+    const got = unwrap<{ tailoredResumes: { id: string }[] }>(
+      (await call(h, "jobs.get", { jobId }, h.cookie, "GET")).body,
+    );
+    expect(got.tailoredResumes.map((a) => a.id)).toEqual([h.ids.resumeId]);
+  });
+
+  it("attachArtifact → NOT_FOUND when the artifact is not owned by the user", async () => {
+    const { jobId } = unwrap<CreateRes>((await call(h, "jobs.create", validJob, h.cookie)).body);
     const res = await call(
       h,
       "jobs.attachArtifact",
-      { jobId, kind: "tailored_resume", artifactId: "art_1" },
+      { jobId, kind: "tailored_resume", artifactId: h.ids.otherResumeId },
       h.cookie,
     );
-    expect(res.body.error.data.code).toBe("NOT_IMPLEMENTED");
+    expect(res.body.error.data.code).toBe("NOT_FOUND");
+  });
+
+  it("attachArtifact → NOT_FOUND when the job is not owned by the user", async () => {
+    const res = await call(
+      h,
+      "jobs.attachArtifact",
+      { jobId: h.jobId, kind: "tailored_resume", artifactId: h.ids.otherResumeId },
+      h.otherCookie,
+    );
+    expect(res.body.error.data.code).toBe("NOT_FOUND");
   });
 
   it("cursor pagination walks through all rows without dupes or skips", async () => {

@@ -162,6 +162,30 @@ export const topicSets = sqliteTable(
   }),
 );
 
+export const jobArtifacts = sqliteTable(
+  "job_artifacts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    artifactId: text("artifact_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => ({
+    jobIdx: index("job_artifacts_job_idx").on(t.jobId),
+    uniqueLink: uniqueIndex("job_artifacts_unique").on(
+      t.jobId,
+      t.kind,
+      t.artifactId,
+    ),
+  }),
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type UploadRow = typeof uploads.$inferSelect;
@@ -174,3 +198,5 @@ export type CoverLetterRow = typeof coverLetters.$inferSelect;
 export type NewCoverLetterRow = typeof coverLetters.$inferInsert;
 export type QaSetRow = typeof qaSets.$inferSelect;
 export type TopicSetRow = typeof topicSets.$inferSelect;
+export type JobArtifactRow = typeof jobArtifacts.$inferSelect;
+export type NewJobArtifactRow = typeof jobArtifacts.$inferInsert;
