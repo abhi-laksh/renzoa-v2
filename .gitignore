@@ -42,6 +42,10 @@
 !**/.env.example
 !**/.dev.vars.example
 
+# python bytecode (skill scripts)
+**/__pycache__/
+**/*.pyc
+
 # storybook
 **/storybook.log
 **/storybook-static
