@@ -138,7 +138,8 @@ async function trpcSync(
     .post("/trpc/linkedin.sync")
     .set("Content-Type", "application/json");
   if (cookie) req = req.set("Cookie", cookie);
-  const res = await req.send({ json: input });
+  // Server has NO tRPC transformer → input is the raw value (no `{json}` wrap).
+  const res = await req.send(input);
 
   const node = res.body as {
     result?: { data: { json: SyncRes } | SyncRes };

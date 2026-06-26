@@ -54,14 +54,18 @@ async function call(
   cookie: string | null,
   method: "POST" | "GET" = "POST",
 ) {
+  // Server has NO tRPC transformer → input is the raw value (no `{json}` wrap).
   const url = `/trpc/${procedure}`;
   if (method === "GET") {
-    const qs = `?input=${encodeURIComponent(JSON.stringify({ json: input }))}`;
+    const qs =
+      input === undefined
+        ? ""
+        : `?input=${encodeURIComponent(JSON.stringify(input))}`;
     let req = agent(h).get(url + qs);
     if (cookie) req = req.set("Cookie", cookie);
     return req;
   }
-  let req = agent(h).post(url).send({ json: input });
+  let req = agent(h).post(url).send(input as object);
   if (cookie) req = req.set("Cookie", cookie);
   return req;
 }
