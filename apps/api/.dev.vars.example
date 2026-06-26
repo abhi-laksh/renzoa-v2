@@ -5,3 +5,5 @@ JWT_SECRET="change-me-32+chars-of-entropy"
 WEB_ORIGIN="http://localhost:3000"
 COOKIE_DOMAIN=""
 ENV="dev"
+OPENAI_API_KEY="sk-your-openai-key"          # cover-letter / interview-qa / concepts
+APIFY_TOKEN="your-apify-token"               # linkedin-sync

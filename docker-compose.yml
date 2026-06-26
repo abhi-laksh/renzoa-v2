@@ -1,207 +1,65 @@
-# version: "3.8" (removed as it's deprecated in newer Docker Compose versions)
+# Local dev stack — all Cloudflare Workers run in Miniflare (workerd), zero CF account.
+# D1 / KV / R2 / Queues are emulated locally on disk under each app's .wrangler/.
+# Secrets/vars auto-loaded by wrangler from apps/*/.dev.vars and by Next from apps/web/.env.
+#
+#   docker compose up --build
+#     api         -> http://localhost:8787
+#     web         -> http://localhost:3000
+#     pdf-parser  -> http://localhost:8788
+#
+# NOTE: cross-worker Queues do NOT share state across separate containers (Miniflare
+# is per-process). api<->pdf-parser queue handoff won't flow end-to-end locally; the
+# vitest harness covers that path offline instead.
 
 services:
-
-  # Mail testing service
-  # inbucket:
-  #   image: inbucket/inbucket:latest
-  #   environment:
-  #     INBUCKET_WEB_ADDR: "0.0.0.0:6601"
-  #     INBUCKET_SMTP_ADDR: "0.0.0.0:2501"
-  #     INBUCKET_POP3_ADDR: "0.0.0.0:1101"
-  #   ports:
-  #     - '2501:2501' # SMTP
-  #     - '6601:6601' # Web UI
-  #     - '1101:1101' # POP3
-  #   networks:
-  #     - app-network
-
-  # localstack:
-  #   image: localstack/localstack:latest
-  #   container_name: localstack
-  #   ports:
-  #     - '4566:4566' # LocalStack Gateway
-  #   env_file:
-  #     - path: ./apps/api/.env
-  #       required: true
-  #   volumes:
-  #     - localstack_data:/var/lib/localstack
-  #     - ./scripts/init-localstack.sh:/etc/localstack/init/ready.d/script.sh
-  #   networks:
-  #     - app-network
-  #   healthcheck:
-  #     test: [ 'CMD', 'curl', '-f', 'http://localhost:4566/_localstack/health' ]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-
-  # mydb:
-  #   container_name: db
-  #   hostname: db
-  #   image: mongo:latest
-  #   restart: always
-  #   ports:
-  #     - '27017:27017'
-  #   networks:
-  #     - app-network
-  #   volumes:
-  #     - db_data:/data/db
-  #     - db_config:/data/configdb
-  #   command: mongod --bind_ip_all
-  #   healthcheck:
-  #     test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-  #     interval: 10s
-  #     timeout: 10s
-  #     start_period: 30s
-  #     retries: 5
-
-  # redis:
-  #   image: redis:alpine
-  #   command: redis-server --loglevel warning --port 6380
-  #   ports:
-  #     - '6380:6380'
-  #   volumes:
-  #     - redis_data:/data
-  #   networks:
-  #     - app-network
-  #   healthcheck:
-  #     test: [ 'CMD', 'redis-cli', '-p', '6380', 'ping' ]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-
-  # api_dev:
-  #   build:
-  #     context: ./apps/api
-  #     dockerfile: Dockerfile.dev
-  #   container_name: api_dev
-  #   hostname: api_dev
-  #   restart: unless-stopped
-  #   volumes:
-  #     - ./apps/api:/app
-  #     - tmp_file_uploads:/tmp
-  #     - /app/node_modules
-  #     - file_uploads:/uploads
-  #   ports:
-  #     - "5002:5002"
-  #     - "9229:9229"  # Debug port
-  #   env_file:
-  #     - path: ./apps/api/.env
-  #       required: true
-  #   command: pnpm start:debug
-  #   depends_on:
-  #     # db:
-  #     #   condition: service_started
-  #     redis:
-  #       condition: service_healthy
-  #     inbucket:
-  #       condition: service_started
-  #     # localstack:
-  #     #   condition: service_healthy
-  #   networks:
-  #     - app-network
-  #   shm_size: 1G
-
-  # # Next.js App
-  # web:
-  #   build:
-  #     context: ./apps/web-v2
-  #     dockerfile: Dockerfile
-  #   container_name: web-app
-  #   hostname: web
-  #   ports:
-  #     - "3000:3000"
-  #   env_file:
-  #     - ./apps/web-v2/.env
-  #   restart: unless-stopped
-  #   volumes:
-  #     - ./apps/web-v2:/app
-  #     - /app/node_modules
-  #   depends_on:
-  #     - api_dev
-  #   networks:
-  #     - app-network
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:3000"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 10s
-
-  # React App (Vite)
-  # admin:
-  #   build:
-  #     context: ./apps/admin
-  #     dockerfile: Dockerfile.dev
-  #   env_file:
-  #     - ./apps/admin/.env
-  #   volumes:
-  #     - ./apps/admin:/app
-  #     - /app/node_modules
-  #   ports:
-  #     - "5174:5174"
-  #   restart: unless-stopped
-  #   networks:
-  #     - app-network
-  #   depends_on:
-  #     - api_dev
-
-  # Python PDF Parser Microservice
-  pdf-parser-api:
+  api:
     build:
-      context: ./apps/pdf-parser-api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    command: >
+      sh -c "pnpm --filter api db:migrate:local &&
+             pnpm --filter api exec wrangler dev --ip 0.0.0.0 --port 8787"
     ports:
-      - "8000:8000"
-    env_file:
-      - ./apps/pdf-parser-api/.env
-    environment:
-      - ENVIRONMENT=development
-      - DEBUG=true
-      - LOG_LEVEL=debug
-      - HOST=0.0.0.0
-      - PORT=8000
+      - "8787:8787"
     volumes:
-      - ./apps/pdf-parser-api:/app
-      - tmp_pdf_files:/tmp
-    restart: unless-stopped
-    networks:
-      - app-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
+      - .:/app
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/pdf-parser/node_modules
+      - /app/packages/db/node_modules
 
-  # resume-from-pdf-job:
-  #   build:
-  #     context: ./apps/resume-from-pdf-job
-  #     dockerfile: .Dockerfile
-  #   container_name: resume-from-pdf-job
-  #   hostname: resume-from-pdf-job
-  #   env_file:
-  #     - ./apps/resume-from-pdf-job/.env
-  #   volumes:
-  #     - ./apps/resume-from-pdf-job:/app
-  #     - /app/node_modules
-  #   restart: unless-stopped
-  #   networks:
-  #     - app-network
-  #   depends_on:
-  #     - redis
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    command: pnpm --filter web exec next dev -H 0.0.0.0 -p 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/pdf-parser/node_modules
+      - /app/packages/db/node_modules
 
-volumes:
-  db_data:
-  db_config:
-  redis_data:
-  localstack_data:
-  file_uploads:
-  tmp_file_uploads:
-  tmp_pdf_files:
-  api_dist:
-
-
-networks:
-  app-network:
-    driver: bridge
+  pdf-parser:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    command: pnpm --filter pdf-parser exec wrangler dev --ip 0.0.0.0 --port 8788
+    ports:
+      - "8788:8788"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/pdf-parser/node_modules
+      - /app/packages/db/node_modules

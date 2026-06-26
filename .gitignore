@@ -35,10 +35,12 @@
 **/*.tsbuildinfo
 **/next-env.d.ts
 
-# ENV
+# ENV / secrets
 **/.env*
 **/*.env
-**/.env.example
+**/.dev.vars
+!**/.env.example
+!**/.dev.vars.example
 
 # storybook
 **/storybook.log
