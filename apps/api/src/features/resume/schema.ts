@@ -84,6 +84,22 @@ export type CertificationEntry = z.infer<typeof certificationEntrySchema>;
 export type LanguageEntry = z.infer<typeof languageEntrySchema>;
 export type ResumeLink = z.infer<typeof linkSchema>;
 
+export const TAILOR_STRATEGIES = ["ats-keyword", "narrative", "concise"] as const;
+export type TailorStrategyKey = (typeof TAILOR_STRATEGIES)[number];
+
+export const tailorResumeInput = z.object({
+  resumeId: z.string().min(1),
+  jobId: z.string().min(1),
+  strategy: z.enum(TAILOR_STRATEGIES),
+});
+
+export type TailorResumeInput = z.infer<typeof tailorResumeInput>;
+
+export const tailorResumeOutput = z.object({
+  tailoredResumeId: z.string(),
+  resume: resumeJsonSchema,
+});
+
 export const resumeRowSchema = z.object({
   id: z.string(),
   userId: z.string(),
