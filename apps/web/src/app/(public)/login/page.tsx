@@ -57,28 +57,21 @@ export default function LoginPage() {
               </p>
             </div>
 
+            {/* DEV: primary, no Google. Hidden in production builds. */}
+            <DevSignInButton />
+
+            <div className="my-7 flex items-center gap-3 text-xs text-[#2a1a10]/45">
+              <span className="h-px flex-1 bg-[#2a1a10]/15" />
+              <span className="font-mono uppercase tracking-widest">Or sign in for real</span>
+              <span className="h-px flex-1 bg-[#2a1a10]/15" />
+            </div>
+
             <div
-              className="mt-8 flex justify-center rounded-full p-1"
+              className="flex justify-center rounded-full p-1"
               style={{ boxShadow: SHADOW_FLOAT }}
             >
               <GoogleSignInButton />
             </div>
-
-            <div className="my-7 flex items-center gap-3 text-xs text-[#2a1a10]/45">
-              <span className="h-px flex-1 bg-[#2a1a10]/15" />
-              <span className="font-mono uppercase tracking-widest">Or wait for magic links</span>
-              <span className="h-px flex-1 bg-[#2a1a10]/15" />
-            </div>
-
-            <button
-              type="button"
-              disabled
-              className="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-full border border-[#2a1a10]/15 bg-white/70 px-6 py-3.5 text-sm font-semibold text-[#2a1a10]/40"
-            >
-              <span className="font-mono text-xs uppercase tracking-widest">Email · coming soon</span>
-            </button>
-
-            <DevSignInButton />
 
             <p className="mt-7 text-center text-xs text-[#2a1a10]/55">
               By continuing you agree to our{" "}

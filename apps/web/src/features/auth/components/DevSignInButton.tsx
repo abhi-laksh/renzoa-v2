@@ -32,16 +32,17 @@ export function DevSignInButton() {
   if (process.env.NODE_ENV === "production") return null;
 
   return (
-    <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-dashed border-[#2a1a10]/25 bg-white/40 p-4">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-[#2a1a10]/55">
-        Dev sign-in · no Google
+    <div className="flex flex-col gap-2.5 rounded-2xl border-2 border-dashed border-[#5a3825]/40 bg-[#5a3825]/[0.06] p-4">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-[#5a3825]">
+        ⚡ Dev mode · skip Google, sign in instantly
       </p>
       <input
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="dev@example.com"
-        className="rounded-full border border-[#2a1a10]/15 bg-white/80 px-4 py-2 text-sm"
+        aria-label="Dev sign-in email"
+        className="rounded-full border border-[#2a1a10]/15 bg-white px-4 py-2.5 text-sm"
       />
       <button
         type="button"
@@ -50,9 +51,9 @@ export function DevSignInButton() {
           signIn.mutate({ email });
         }}
         disabled={signIn.isPending}
-        className="rounded-full bg-[#5a3825] px-5 py-2.5 text-sm font-semibold text-[#f5ecdc] transition hover:bg-[#5a3825]/85 disabled:opacity-60"
+        className="cursor-pointer rounded-full bg-[#5a3825] px-5 py-3 text-sm font-bold text-[#f5ecdc] transition hover:bg-[#5a3825]/85 disabled:opacity-60"
       >
-        {signIn.isPending ? "Signing in…" : "Dev sign in"}
+        {signIn.isPending ? "Signing in…" : "Dev sign in (no Google) →"}
       </button>
       {error && (
         <p role="alert" className="text-xs text-red-700">

@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertCircle, CheckCircle, Linkedin, RefreshCw } from "lucide-react";
+import { AlertCircle, CheckCircle, Link2, RefreshCw } from "lucide-react";
 import { linkedinUrlSchema } from "../../../../../api/src/features/linkedin-sync/schema";
 import { useSync } from "../hooks/useLinkedin";
 
@@ -87,7 +87,7 @@ export function LinkedinSyncForm({ onSuccess }: Props) {
       className="rounded-xl border border-border bg-surface p-6"
     >
       <div className="flex items-center gap-2">
-        <Linkedin
+        <Link2
           aria-hidden
           className="h-5 w-5 text-primary"
           strokeWidth={2}
