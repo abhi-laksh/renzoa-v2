@@ -16,6 +16,10 @@ export function DevSignInButton() {
   const signIn = trpc.auth.devSignIn.useMutation({
     onSuccess(data) {
       storeToken(data.sessionToken);
+      // The API set the cookie on its own origin (:8787); the Next protected
+      // gate reads it on the web origin. In local split-origin dev, drop the
+      // session cookie on THIS origin so SSR auth passes. (dev-only, not httpOnly)
+      document.cookie = `rz_session=${data.sessionToken}; path=/; max-age=604800; samesite=lax`;
       utils.auth.me.invalidate();
       const next = searchParams.get("next") ?? "/resumes";
       router.replace(next);
