@@ -64,6 +64,8 @@ export const languageEntrySchema = z.object({
   fluency: z.string().max(64).optional(),
 });
 
+export const skillSchema = z.string().min(1).max(120);
+
 export const resumeJsonSchema = z.object({
   basics: basicsSchema,
   work: z.array(workEntrySchema).default([]),
@@ -71,7 +73,7 @@ export const resumeJsonSchema = z.object({
   projects: z.array(projectEntrySchema).default([]),
   certifications: z.array(certificationEntrySchema).default([]),
   languages: z.array(languageEntrySchema).default([]),
-  skills: z.array(z.string().min(1).max(120)).default([]),
+  skills: z.array(skillSchema).default([]),
   parseStatus: parseStatusSchema.default("complete"),
 });
 
@@ -83,6 +85,37 @@ export type ProjectEntry = z.infer<typeof projectEntrySchema>;
 export type CertificationEntry = z.infer<typeof certificationEntrySchema>;
 export type LanguageEntry = z.infer<typeof languageEntrySchema>;
 export type ResumeLink = z.infer<typeof linkSchema>;
+
+export const TAILOR_STRATEGIES = ["ats-keyword", "narrative", "concise"] as const;
+export type TailorStrategyKey = (typeof TAILOR_STRATEGIES)[number];
+
+export const tailorResumeInput = z.object({
+  resumeId: z.string().min(1),
+  jobId: z.string().min(1),
+  strategy: z.enum(TAILOR_STRATEGIES).optional().default("ats-keyword"),
+});
+export type TailorResumeInput = z.infer<typeof tailorResumeInput>;
+
+export const tailorResumeOutput = z.object({
+  tailoredResumeId: z.string(),
+  resume: resumeJsonSchema,
+});
+
+export const tailorEditSchema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("rewriteSummary"), value: z.string().min(1).max(4000) }),
+  z.object({
+    op: z.literal("replaceWork"),
+    index: z.number().int().min(0),
+    value: workEntrySchema,
+  }),
+  z.object({ op: z.literal("addSkill"), value: z.string().min(1).max(120) }),
+]);
+export type TailorEdit = z.infer<typeof tailorEditSchema>;
+
+export const tailorEditsEnvelope = z.object({
+  edits: z.array(tailorEditSchema).max(50).default([]),
+});
+export type TailorEditsEnvelope = z.infer<typeof tailorEditsEnvelope>;
 
 export const resumeRowSchema = z.object({
   id: z.string(),

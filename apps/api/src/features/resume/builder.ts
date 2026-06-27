@@ -6,6 +6,7 @@ import {
   linkSchema,
   projectEntrySchema,
   resumeJsonSchema,
+  skillSchema,
   workEntrySchema,
   type Basics,
   type CertificationEntry,
@@ -173,6 +174,39 @@ export class ResumeBuilder {
     const key = langKey(parsed.data);
     if (!this.state.languages.some((e) => langKey(e) === key)) {
       this.state.languages.push(parsed.data);
+    }
+    return this;
+  }
+
+  setSummary(value: string): this {
+    const parsed = basicsSchema.shape.summary.safeParse(value);
+    if (!parsed.success) {
+      throw new Error(`INVALID_SUMMARY: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    }
+    this.state.basics.summary = parsed.data;
+    return this;
+  }
+
+  replaceWorkAt(index: number, entry: WorkEntry): this {
+    const parsed = workEntrySchema.safeParse(entry);
+    if (!parsed.success) {
+      throw new Error(`INVALID_WORK_ENTRY: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    }
+    if (index < 0 || index >= this.state.work.length) {
+      throw new Error(`WORK_INDEX_OUT_OF_RANGE: ${index}`);
+    }
+    this.state.work[index] = parsed.data;
+    return this;
+  }
+
+  addSkillStrict(skill: string): this {
+    const parsed = skillSchema.safeParse(skill);
+    if (!parsed.success) {
+      throw new Error(`INVALID_SKILL: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    }
+    const key = parsed.data.toLowerCase();
+    if (!this.state.skills.some((s) => s.toLowerCase() === key)) {
+      this.state.skills.push(parsed.data);
     }
     return this;
   }
