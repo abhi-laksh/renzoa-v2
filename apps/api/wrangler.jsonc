@@ -3,6 +3,10 @@
   "name": "api",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-27",
+  // Bind to 0.0.0.0 so the dev server is reachable from the docker host.
+  // The `--ip` CLI flag is ignored in multi-worker (`-c ... -c ...`) dev mode,
+  // so it must be set here on the primary worker's config.
+  "dev": { "ip": "0.0.0.0", "port": 8787 },
   "vars": {
     "ENV": "dev",
     "LOG_LEVEL": "debug",

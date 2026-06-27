@@ -23,9 +23,11 @@
   ],
   "r2_buckets": [
     {
+      // Must match api's FILES bucket (renzoa-files) — api writes the upload
+      // here and pdf-parser reads it back. Different names = different local
+      // Miniflare buckets = "R2 object not found".
       "binding": "R2",
-      "bucket_name": "renzoa-uploads",
-      "bucket_id": "REPLACE_ME_R2_ID"
+      "bucket_name": "renzoa-files"
     }
   ],
   "queues": {

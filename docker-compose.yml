@@ -1,25 +1,26 @@
 # Local dev stack — all Cloudflare Workers run in Miniflare (workerd), zero CF account.
-# D1 / KV / R2 / Queues are emulated locally on disk under each app's .wrangler/.
+# D1 / KV / R2 / Queues are emulated locally on disk under apps/api/.wrangler/.
 # Secrets/vars auto-loaded by wrangler from apps/*/.dev.vars and by Next from apps/web/.env.
 #
 #   docker compose up --build
-#     api         -> http://localhost:8787
-#     web         -> http://localhost:3000
-#     pdf-parser  -> http://localhost:8788
+#     workers  -> http://localhost:8787   (api primary + pdf-parser auxiliary)
+#     web      -> http://localhost:3001
 #
-# NOTE: cross-worker Queues do NOT share state across separate containers (Miniflare
-# is per-process). api<->pdf-parser queue handoff won't flow end-to-end locally; the
-# vitest harness covers that path offline instead.
+# api (producer) and pdf-parser (consumer) run in ONE wrangler dev session via
+# multiple -c configs, so they SHARE one Miniflare instance — the pdf-parse-queue
+# and D1 are shared and the upload->parse->resume flow works end-to-end locally.
+# (Cloudflare's documented pattern for testing cross-worker Queues locally.)
 
 services:
-  api:
+  workers:
     build:
       context: .
       dockerfile: Dockerfile.dev
     working_dir: /app
-    command: >
-      sh -c "pnpm --filter api db:migrate:local || true;
-             pnpm --filter api exec wrangler dev --ip 0.0.0.0 --port 8787"
+    # Single line on purpose: a folded/multi-line scalar resolves to literal
+    # newlines, which `sh` treats as command terminators — that would run
+    # `wrangler dev` with no -c args (api only) and drop the pdf-parser worker.
+    command: ["sh", "-c", "pnpm --filter api db:migrate:local || true; pnpm --filter api exec wrangler dev -c /app/apps/api/wrangler.jsonc -c /app/apps/pdf-parser/wrangler.jsonc --port 8787 --persist-to /app/apps/api/.wrangler/state"]
     ports:
       - "8787:8787"
     volumes:
@@ -39,23 +40,7 @@ services:
     ports:
       - "3001:3000"
     depends_on:
-      - api
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/apps/api/node_modules
-      - /app/apps/web/node_modules
-      - /app/apps/pdf-parser/node_modules
-      - /app/packages/db/node_modules
-
-  pdf-parser:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    working_dir: /app
-    command: pnpm --filter pdf-parser exec wrangler dev --ip 0.0.0.0 --port 8788
-    ports:
-      - "8788:8788"
+      - workers
     volumes:
       - .:/app
       - /app/node_modules
