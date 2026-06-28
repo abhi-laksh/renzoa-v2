@@ -6,6 +6,7 @@ import {
   linkSchema,
   projectEntrySchema,
   resumeJsonSchema,
+  skillSchema,
   workEntrySchema,
   type Basics,
   type CertificationEntry,
@@ -174,6 +175,46 @@ export class ResumeBuilder {
     if (!this.state.languages.some((e) => langKey(e) === key)) {
       this.state.languages.push(parsed.data);
     }
+    return this;
+  }
+
+  setSummary(summary: string): this {
+    const parsed = basicsSchema.shape.summary.safeParse(summary);
+    if (!parsed.success) {
+      throw new Error(`INVALID_SUMMARY: ${parsed.error.issues[0]?.message ?? "invalid"}`);
+    }
+    this.state.basics.summary = parsed.data;
+    return this;
+  }
+
+  replaceWork(entries: WorkEntry[]): this {
+    const parsed: WorkEntry[] = [];
+    for (const entry of entries) {
+      const result = workEntrySchema.safeParse(entry);
+      if (!result.success) {
+        throw new Error(`INVALID_WORK_ENTRY: ${result.error.issues[0]?.message ?? "invalid"}`);
+      }
+      parsed.push(result.data);
+    }
+    this.state.work = parsed;
+    return this;
+  }
+
+  replaceSkills(skills: string[]): this {
+    const seen = new Set<string>();
+    const cleaned: string[] = [];
+    for (const s of skills) {
+      const result = skillSchema.safeParse(s.trim());
+      if (!result.success) {
+        throw new Error(`INVALID_SKILL: ${result.error.issues[0]?.message ?? "invalid"}`);
+      }
+      const key = result.data.toLowerCase();
+      if (!seen.has(key)) {
+        cleaned.push(result.data);
+        seen.add(key);
+      }
+    }
+    this.state.skills = cleaned;
     return this;
   }
 
