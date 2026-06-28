@@ -28,9 +28,17 @@ export const listJobsInput = z.object({
 export const getJobInput = z.object({ jobId: z.string().min(1) });
 export const deleteJobInput = z.object({ jobId: z.string().min(1) });
 
+export const artifactKindSchema = z.enum([
+  "tailored_resume",
+  "cover_letter",
+  "qa_set",
+  "topic_set",
+]);
+export type ArtifactKind = z.infer<typeof artifactKindSchema>;
+
 export const attachArtifactInput = z.object({
   jobId: z.string().min(1),
-  kind: z.enum(["tailored_resume", "cover_letter", "qa_set", "topic_set"]),
+  kind: artifactKindSchema,
   artifactId: z.string().min(1),
 });
 

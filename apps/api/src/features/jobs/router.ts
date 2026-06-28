@@ -62,6 +62,6 @@ export const jobsRouter = router({
     .input(attachArtifactInput)
     .output(z.object({ ok: z.literal(true) }))
     .mutation(({ input, ctx }) =>
-      attachArtifact(ctx.jobsRepo, ctx.user.id, input),
+      attachArtifact(ctx.jobsRepo, ctx.artifactsRepo, ctx.user.id, input),
     ),
 });

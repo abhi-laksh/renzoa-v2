@@ -1,8 +1,16 @@
 import { and, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
-import { resumes, type ResumeRow } from "../../db/schema";
-import type { ResumeJson } from "./schema";
+import { resumes, tailoredResumes, type ResumeRow, type TailoredResumeRow } from "../../db/schema";
+import type { ResumeJson, TailorStrategyKey } from "./schema";
+
+export interface InsertTailoredResumeInput {
+  userId: string;
+  sourceResumeId: string;
+  jobId: string;
+  strategy: TailorStrategyKey;
+  resume: ResumeJson;
+}
 
 export class ResumeRepository {
   constructor(private db: DrizzleD1) {}
@@ -57,6 +65,26 @@ export class ResumeRepository {
 
     if (!row) {
       throw new Error("Resume upsert returned no row");
+    }
+    return row;
+  }
+
+  async insertTailored(input: InsertTailoredResumeInput): Promise<TailoredResumeRow> {
+    const [row] = await this.db
+      .insert(tailoredResumes)
+      .values({
+        id: nanoid(),
+        userId: input.userId,
+        sourceResumeId: input.sourceResumeId,
+        jobId: input.jobId,
+        strategy: input.strategy,
+        json: JSON.stringify(input.resume),
+        createdAt: Date.now(),
+      })
+      .returning();
+
+    if (!row) {
+      throw new Error("Tailored resume insert returned no row");
     }
     return row;
   }
