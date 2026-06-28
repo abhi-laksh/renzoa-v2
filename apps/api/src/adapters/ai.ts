@@ -33,6 +33,12 @@ export interface GenerateCoverLetterOutput {
   body: string;
 }
 
+export interface TailorResumePromptInput {
+  resume: unknown;
+  jd: string;
+  prompt: string;
+}
+
 export interface AiAdapter {
   generateQaItems<T extends ZodTypeAny>(
     schema: T,
@@ -43,6 +49,10 @@ export interface AiAdapter {
     input: TopicsPromptInput,
   ): Promise<z.infer<T>>;
   generateCoverLetter(input: GenerateCoverLetterInput): Promise<GenerateCoverLetterOutput>;
+  tailorResume<T extends ZodTypeAny>(
+    schema: T,
+    input: TailorResumePromptInput,
+  ): Promise<z.infer<T>>;
 }
 
 export const DEFAULT_MAX_OUTPUT_CHARS = 8000;
@@ -72,6 +82,17 @@ function buildTopicsPrompt(input: TopicsPromptInput, strict: boolean): string {
     `Resume JSON: ${JSON.stringify(input.resume)}`,
     `Job: ${input.job.title}${input.job.company ? " @ " + input.job.company : ""}`,
     `JD: ${input.job.description}`,
+    strict ? STRICT_SUFFIX : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+function buildTailorResumePrompt(input: TailorResumePromptInput, strict: boolean): string {
+  return [
+    input.prompt,
+    `Resume JSON: ${JSON.stringify(input.resume)}`,
+    `JD: ${input.jd}`,
     strict ? STRICT_SUFFIX : "",
   ]
     .filter(Boolean)
@@ -123,5 +144,7 @@ export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
       }
       return { body: stubCoverLetter(maxOutputChars) };
     },
+    tailorResume: (schema, input) =>
+      call(schema, (strict) => buildTailorResumePrompt(input, strict)),
   };
 }
