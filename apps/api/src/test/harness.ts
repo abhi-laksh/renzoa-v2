@@ -108,6 +108,9 @@ function stubAi(): AiAdapter {
     async generateCoverLetter() {
       return { body: "stub" };
     },
+    async tailorResume() {
+      throw new Error("AI adapter not provided in harness");
+    },
   };
 }
 
@@ -117,6 +120,7 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
   const db = drizzle(sqlite, { schema }) as unknown as AppDb;
 
   const now = Date.now();
+  const nowDate = new Date(now);
   const userId = nanoid();
   const otherUserId = nanoid();
   const resumeId = nanoid();
@@ -150,24 +154,24 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
     {
       id: uploadId,
       userId,
-      r2Key: `uploads/${userId}/${uploadId}.pdf`,
-      filename: "resume.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${userId}/${uploadId}.pdf`,
+      fileName: "resume.pdf",
+      fileSizeBytes: 1024,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: nowDate,
+      updatedAt: nowDate,
     },
     {
       id: otherUploadId,
       userId: otherUserId,
-      r2Key: `uploads/${otherUserId}/${otherUploadId}.pdf`,
-      filename: "other.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${otherUserId}/${otherUploadId}.pdf`,
+      fileName: "other.pdf",
+      fileSizeBytes: 1024,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: nowDate,
+      updatedAt: nowDate,
     },
   ]);
 
