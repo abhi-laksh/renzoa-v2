@@ -27,6 +27,8 @@ export interface SeedIds {
   jobId: string;
   otherUserId: string;
   otherResumeId: string;
+  uploadId: string;
+  otherUploadId: string;
 }
 
 export interface SeedUser {
@@ -150,24 +152,24 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
     {
       id: uploadId,
       userId,
-      r2Key: `uploads/${userId}/${uploadId}.pdf`,
-      filename: "resume.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${userId}/${uploadId}.pdf`,
+      fileName: "resume.pdf",
+      fileSizeBytes: 1024,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: new Date(now),
+      updatedAt: new Date(now),
     },
     {
       id: otherUploadId,
       userId: otherUserId,
-      r2Key: `uploads/${otherUserId}/${otherUploadId}.pdf`,
-      filename: "other.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${otherUserId}/${otherUploadId}.pdf`,
+      fileName: "other.pdf",
+      fileSizeBytes: 1024,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: new Date(now),
+      updatedAt: new Date(now),
     },
   ]);
 
@@ -176,7 +178,16 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
       id: resumeId,
       userId,
       uploadId,
-      json: JSON.stringify({ skills: ["ts", "node"], experience: [{ company: "X", years: 3 }] }),
+      json: JSON.stringify({
+        basics: { name: "Test User", links: [] },
+        work: [{ company: "X", title: "Engineer", startDate: "2020" }],
+        education: [],
+        projects: [],
+        certifications: [],
+        languages: [],
+        skills: ["ts", "node"],
+        parseStatus: "complete",
+      }),
       parseStatus: "complete",
       createdAt: now,
       updatedAt: now,
@@ -185,7 +196,16 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
       id: otherResumeId,
       userId: otherUserId,
       uploadId: otherUploadId,
-      json: JSON.stringify({ skills: ["py"] }),
+      json: JSON.stringify({
+        basics: { name: "Other User", links: [] },
+        work: [],
+        education: [],
+        projects: [],
+        certifications: [],
+        languages: [],
+        skills: ["py"],
+        parseStatus: "complete",
+      }),
       parseStatus: "complete",
       createdAt: now,
       updatedAt: now,
@@ -260,7 +280,7 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
     user: { id: userId, email: "test@example.com", name: "Test User" },
     resumeId,
     jobId,
-    ids: { userId, resumeId, jobId, otherUserId, otherResumeId },
+    ids: { userId, resumeId, jobId, otherUserId, otherResumeId, uploadId, otherUploadId },
     cookie: `${SESSION_COOKIE_NAME}=${sessionToken}`,
     otherCookie: `${SESSION_COOKIE_NAME}=${otherSessionToken}`,
     setAi(ai) {

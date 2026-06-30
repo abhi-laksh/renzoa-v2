@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { uploadStatusSchema } from "../upload/schema";
 
 export const resumeSourceSchema = z.enum(["pdf", "linkedin"]);
 export type ResumeSource = z.infer<typeof resumeSourceSchema>;
@@ -96,3 +97,42 @@ export const resumeRowSchema = z.object({
 });
 
 export type ResumeRow = z.infer<typeof resumeRowSchema>;
+
+export const resumeSummaryOutput = z.object({
+  id: z.string(),
+  uploadId: z.string().nullable(),
+  name: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+export type ResumeSummary = z.infer<typeof resumeSummaryOutput>;
+
+export const resumeDetailOutput = z.object({
+  id: z.string(),
+  uploadId: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  data: resumeJsonSchema,
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+export type ResumeDetail = z.infer<typeof resumeDetailOutput>;
+
+export const listResumesOutput = z.array(resumeSummaryOutput);
+
+export const getResumeInput = z.object({ id: z.string().min(1) });
+export const getResumeByUploadIdInput = z.object({ uploadId: z.string().min(1) });
+export const deleteResumeInput = z.object({ id: z.string().min(1) });
+
+export const updateResumeInput = z.object({
+  id: z.string().min(1),
+  data: resumeJsonSchema,
+});
+
+export const resumeStatusInput = z.object({ uploadId: z.string().min(1) });
+
+export const resumeStatusOutput = z.object({
+  status: uploadStatusSchema,
+  resumeId: z.string().nullable(),
+});
+export type ResumeStatusOutput = z.infer<typeof resumeStatusOutput>;
