@@ -21,6 +21,12 @@ function adapterReturning(items: ReturnType<typeof fakeQaItems>): AiAdapter {
     async extractTopics() {
       return { topics: [] } as never;
     },
+    async generateCoverLetter() {
+      return { body: "" };
+    },
+    async tailorResume() {
+      return {} as never;
+    },
   };
 }
 
@@ -189,7 +195,6 @@ describe("interviewQa.generate — edge cases", () => {
           { id: gen.data!.qaSetId },
           { token: "other-session" },
         );
-        // Different harness has different db, but call still tests scoping behaviour.
         expect(got.error?.code).toBe("NOT_FOUND");
       } finally {
         await otherHarness.close();
@@ -206,6 +211,12 @@ describe("interviewQa.generate — edge cases", () => {
       },
       async extractTopics() {
         return { topics: [] } as never;
+      },
+      async generateCoverLetter() {
+        return { body: "" };
+      },
+      async tailorResume() {
+        return {} as never;
       },
     };
     const harness = await startHarness({ ai: failingAdapter });
