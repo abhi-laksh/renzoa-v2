@@ -108,6 +108,9 @@ function stubAi(): AiAdapter {
     async generateCoverLetter() {
       return { body: "stub" };
     },
+    async tailorResume() {
+      throw new Error("AI adapter not provided in harness");
+    },
   };
 }
 

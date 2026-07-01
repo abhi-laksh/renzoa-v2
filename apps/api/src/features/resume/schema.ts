@@ -96,3 +96,54 @@ export const resumeRowSchema = z.object({
 });
 
 export type ResumeRow = z.infer<typeof resumeRowSchema>;
+
+// tRPC I/O schemas
+export const resumeSummarySchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  uploadId: z.string().nullable(),
+  title: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const resumeDetailSchema = resumeSummarySchema.extend({
+  data: resumeJsonSchema.nullable(),
+});
+
+export const listResumesOutput = z.array(resumeSummarySchema);
+
+export const getResumeInput = z.object({ resumeId: z.string().min(1) });
+export const getResumeOutput = resumeDetailSchema;
+
+export const getByUploadIdInput = z.object({ uploadId: z.string().min(1) });
+
+export const resumeStatusOutput = z.object({
+  uploadStatus: z.string(),
+  resumeId: z.string().nullable(),
+});
+
+export const updateResumeInput = z.object({
+  resumeId: z.string().min(1),
+  title: z.string().max(200).optional(),
+  data: resumeJsonSchema.optional(),
+});
+
+export const TAILOR_STRATEGIES = ["ats-keyword", "narrative", "concise"] as const;
+export type TailorStrategy = (typeof TAILOR_STRATEGIES)[number];
+
+export const tailorResumeInput = z.object({
+  resumeId: z.string().min(1),
+  jobId: z.string().min(1),
+  strategy: z.enum(TAILOR_STRATEGIES).default("ats-keyword"),
+});
+
+export const tailorResumeOutput = z.object({
+  tailoredResumeId: z.string(),
+  data: resumeJsonSchema,
+});
+
+export type ResumeSummary = z.infer<typeof resumeSummarySchema>;
+export type ResumeDetail = z.infer<typeof resumeDetailSchema>;
+export type TailorResumeInput = z.infer<typeof tailorResumeInput>;
