@@ -7,10 +7,12 @@ import { tailorRouter } from "../features/tailor/router";
 import { coverLetterRouter } from "../features/cover-letter/router";
 import { interviewQaRouter } from "../features/interview-qa/router";
 import { conceptsRouter } from "../features/concepts/router";
+import { resumeRouter } from "../features/resume/router";
 
 export const appRouter = router({
   auth: authRouter,
   upload: uploadRouter,
+  resume: resumeRouter,
   linkedin: linkedinRouter,
   jobs: jobsRouter,
   tailor: tailorRouter,
