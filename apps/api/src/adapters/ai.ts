@@ -33,6 +33,13 @@ export interface GenerateCoverLetterOutput {
   body: string;
 }
 
+export interface TailorResumeInput {
+  resume: unknown;
+  job: { title: string; company: string | null; description: string };
+  strategy: string;
+  systemPrompt: string;
+}
+
 export interface AiAdapter {
   generateQaItems<T extends ZodTypeAny>(
     schema: T,
@@ -43,6 +50,7 @@ export interface AiAdapter {
     input: TopicsPromptInput,
   ): Promise<z.infer<T>>;
   generateCoverLetter(input: GenerateCoverLetterInput): Promise<GenerateCoverLetterOutput>;
+  tailorResume<T extends ZodTypeAny>(schema: T, input: TailorResumeInput): Promise<z.infer<T>>;
 }
 
 export const DEFAULT_MAX_OUTPUT_CHARS = 8000;
@@ -72,6 +80,20 @@ function buildTopicsPrompt(input: TopicsPromptInput, strict: boolean): string {
     `Resume JSON: ${JSON.stringify(input.resume)}`,
     `Job: ${input.job.title}${input.job.company ? " @ " + input.job.company : ""}`,
     `JD: ${input.job.description}`,
+    strict ? STRICT_SUFFIX : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+function buildTailorPrompt(input: TailorResumeInput, strict: boolean): string {
+  return [
+    input.systemPrompt,
+    `Strategy: ${input.strategy}`,
+    `Job: ${input.job.title}${input.job.company ? " @ " + input.job.company : ""}`,
+    `Job Description:\n${input.job.description}`,
+    `Current Resume JSON:\n${JSON.stringify(input.resume)}`,
+    "Return the updated resume JSON only. Do NOT fabricate experience; only surface and emphasise what already exists.",
     strict ? STRICT_SUFFIX : "",
   ]
     .filter(Boolean)
@@ -117,6 +139,7 @@ export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
   return {
     generateQaItems: (schema, input) => call(schema, (strict) => buildQaPrompt(input, strict)),
     extractTopics: (schema, input) => call(schema, (strict) => buildTopicsPrompt(input, strict)),
+    tailorResume: (schema, input) => call(schema, (strict) => buildTailorPrompt(input, strict)),
     async generateCoverLetter({ maxOutputChars = DEFAULT_MAX_OUTPUT_CHARS }) {
       if (opts.ENV === "prod" && !hasKey) {
         throw new Error("AI adapter not configured for prod — wire real provider before deploy");
