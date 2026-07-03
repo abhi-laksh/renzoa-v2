@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { trpc } from "@/lib/trpc/client";
 import { TINT } from "@/components/site/theme";
 
 interface Job {
@@ -10,12 +12,10 @@ interface Job {
 }
 
 const STRATEGIES = [
-  { value: "ats-keyword", label: "ATS Keyword", desc: "Keyword-heavy, optimised for automated screeners." },
-  { value: "narrative", label: "Narrative", desc: "Story-driven bullets, great for human reviewers." },
-  { value: "concise", label: "Concise", desc: "Tight, minimal. One page target." },
-] as const;
-
-type Strategy = (typeof STRATEGIES)[number]["value"];
+  { value: "ats-keyword" as const, label: "ATS Keyword", desc: "Keyword-heavy, optimised for automated screeners." },
+  { value: "narrative" as const, label: "Narrative", desc: "Story-driven bullets, great for human reviewers." },
+  { value: "concise" as const, label: "Concise", desc: "Tight, minimal. One page target." },
+];
 
 interface Props {
   resumeId: string;
@@ -23,41 +23,27 @@ interface Props {
 }
 
 export function TailorForm({ resumeId, jobs }: Props) {
+  const router = useRouter();
   const [jobId, setJobId] = useState(jobs[0]?.id ?? "");
-  const [strategy, setStrategy] = useState<Strategy>("ats-keyword");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [strategy, setStrategy] = useState<"ats-keyword" | "narrative" | "concise">("ats-keyword");
 
-  async function handleSubmit(e: React.FormEvent) {
+  const tailorMut = trpc.tailor.resume.useMutation({
+    onSuccess(data) {
+      router.push(`/tailored-resumes/${data.tailoredResumeId}`);
+    },
+  });
+
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setStatus("loading");
-    setErrorMsg("");
-    try {
-      const res = await fetch("/api/tailor-resume", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ resumeId, jobId, strategy }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error((body as { message?: string }).message ?? "Tailoring failed");
-      }
-      setStatus("done");
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Unknown error");
-      setStatus("error");
-    }
+    tailorMut.mutate({ resumeId, jobId, strategy });
   }
 
-  if (status === "done") {
+  if (tailorMut.isSuccess) {
     return (
       <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-10 text-center">
         <div className="text-4xl">✨</div>
         <h2 className="mt-4 text-lg font-semibold text-emerald-900">Resume tailored!</h2>
-        <p className="mt-2 text-sm text-emerald-700">Check your resumes list for the tailored version.</p>
-        <a href="/resumes" className="mt-5 inline-block text-sm text-emerald-800 underline">
-          View all resumes →
-        </a>
+        <p className="mt-2 text-sm text-emerald-700">Redirecting to your tailored resume…</p>
       </div>
     );
   }
@@ -108,17 +94,17 @@ export function TailorForm({ resumeId, jobs }: Props) {
         </div>
       </div>
 
-      {errorMsg && (
-        <p className="text-sm text-red-600">{errorMsg}</p>
+      {tailorMut.error && (
+        <p className="text-sm text-red-600">{tailorMut.error.message}</p>
       )}
 
       <button
         type="submit"
-        disabled={status === "loading" || !jobId}
+        disabled={tailorMut.isPending || !jobId}
         className="w-full rounded-full py-3 text-sm font-semibold text-[#f5ecdc] transition disabled:opacity-60"
         style={{ background: TINT }}
       >
-        {status === "loading" ? "Tailoring…" : "Tailor resume →"}
+        {tailorMut.isPending ? "Tailoring…" : "Tailor resume →"}
       </button>
     </form>
   );

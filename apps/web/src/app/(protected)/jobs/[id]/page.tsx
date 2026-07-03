@@ -65,7 +65,7 @@ export default async function JobDetailPage({ params }: Props) {
             {job.tailoredResumes.map((r) => (
               <Link
                 key={r.id}
-                href={`/resumes/${r.id}`}
+                href={`/tailored-resumes/${r.id}`}
                 className="flex items-center justify-between rounded-xl border border-white/70 bg-white/55 px-4 py-3 hover:bg-white/75"
               >
                 <span className="text-sm font-medium">Tailored resume</span>
