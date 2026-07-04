@@ -3,6 +3,7 @@ import { authRouter } from "../features/auth/router";
 import { uploadRouter } from "../features/upload/router";
 import { linkedinRouter } from "../features/linkedin-sync/router";
 import { jobsRouter } from "../features/jobs/router";
+import { resumeRouter } from "../features/resume/router";
 import { tailorRouter } from "../features/tailor/router";
 import { coverLetterRouter } from "../features/cover-letter/router";
 import { interviewQaRouter } from "../features/interview-qa/router";
@@ -13,6 +14,7 @@ export const appRouter = router({
   upload: uploadRouter,
   linkedin: linkedinRouter,
   jobs: jobsRouter,
+  resume: resumeRouter,
   tailor: tailorRouter,
   coverLetter: coverLetterRouter,
   interviewQa: interviewQaRouter,
