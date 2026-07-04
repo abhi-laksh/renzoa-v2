@@ -5,6 +5,10 @@ import { use } from "react";
 import { trpc } from "@/lib/trpc/client";
 import { useRouter } from "next/navigation";
 import { TINT } from "@/components/site/theme";
+import { GenerateQaForm } from "@/features/interview-qa/components/GenerateQaForm";
+import { GenerateTopicsButton } from "@/features/concept-topics/components/GenerateTopicsButton";
+import { QaList } from "@/features/interview-qa/components/QaList";
+import { TopicList } from "@/features/concept-topics/components/TopicList";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -18,17 +22,33 @@ function formatDate(ts: number): string {
   });
 }
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-[#d9c9ad] bg-[#fbf6ea] p-6 space-y-4">
+      <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#2a1a10]/55">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
 export default function JobDetailPage({ params }: Props) {
   const { id } = use(params);
   const router = useRouter();
   const utils = trpc.useUtils();
 
   const { data: job, isPending, isError } = trpc.jobs.get.useQuery({ jobId: id });
+  const resumeQuery = trpc.resume.list.useQuery({ limit: 50 });
 
   const deleteJob = trpc.jobs.delete.useMutation({
     onSuccess() {
       utils.jobs.list.invalidate();
       router.push("/jobs");
+    },
+  });
+
+  const generateCoverLetter = trpc.tailor.coverLetter.useMutation({
+    onSuccess(data) {
+      router.push(`/cover-letters/${data.coverLetterId}`);
     },
   });
 
@@ -57,8 +77,11 @@ export default function JobDetailPage({ params }: Props) {
     );
   }
 
+  const resumes = resumeQuery.data?.items ?? [];
+  const firstResumeId = resumes[0]?.id;
+
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-6 py-10 space-y-8">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -98,35 +121,102 @@ export default function JobDetailPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Artifacts summary */}
-      {(job.tailoredResumes.length > 0 || job.coverLetters.length > 0 || job.qaSets.length > 0 || job.topicSets.length > 0) && (
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            { label: "Tailored resumes", count: job.tailoredResumes.length },
-            { label: "Cover letters", count: job.coverLetters.length },
-            { label: "Q&A sets", count: job.qaSets.length },
-            { label: "Topic sets", count: job.topicSets.length },
-          ].map((a) => (
-            <div
-              key={a.label}
-              className="rounded-xl border border-[#d9c9ad] bg-[#fbf6ea] p-4 text-center"
-            >
-              <p className="font-serif text-2xl italic" style={{ color: TINT }}>{a.count}</p>
-              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#2a1a10]/55">{a.label}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Cover letters */}
+      <Section title="Cover Letters">
+        {job.coverLetters.length > 0 ? (
+          <div className="space-y-2">
+            {job.coverLetters.map((cl) => (
+              <Link
+                key={cl.id}
+                href={`/cover-letters/${cl.id}`}
+                className="flex items-center justify-between rounded-xl border border-[#d9c9ad] bg-white/60 px-4 py-3 text-sm transition hover:border-[#5a3825]/40"
+              >
+                <span className="text-[#2a1a10]">Cover letter</span>
+                <span className="text-xs text-[#2a1a10]/45">{formatDate(cl.createdAt)} →</span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+
+        {resumes.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs text-[#2a1a10]/55">Generate with resume:</span>
+            {resumes.slice(0, 4).map((r) => (
+              <button
+                key={r.id}
+                onClick={() => generateCoverLetter.mutate({ resumeId: r.id, jobId: id })}
+                disabled={generateCoverLetter.isPending}
+                className="rounded-full border border-[#d9c9ad] px-3 py-1 text-xs text-[#5a3825] transition hover:border-[#5a3825]/40 disabled:opacity-50"
+              >
+                {generateCoverLetter.isPending ? "Generating…" : (r.name ?? "Untitled")}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-[#2a1a10]/50">
+            <Link href="/resumes/new" className="underline">Add a resume</Link> first to generate a cover letter.
+          </p>
+        )}
+        {generateCoverLetter.error && (
+          <p className="text-xs text-red-600">{generateCoverLetter.error.message}</p>
+        )}
+      </Section>
+
+      {/* Q&A sets */}
+      <Section title="Interview Q&amp;A">
+        {job.qaSets.length > 0 && firstResumeId && (
+          <div className="mb-2 space-y-3">
+            {job.qaSets.map((qs) => (
+              <details key={qs.id} className="rounded-xl border border-[#d9c9ad]">
+                <summary className="cursor-pointer select-none px-4 py-3 text-xs text-[#2a1a10]/55">
+                  Q&A set — {formatDate(qs.createdAt)}
+                </summary>
+                <div className="px-4 pb-4">
+                  <QaList qaSetId={qs.id} />
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
+
+        {firstResumeId ? (
+          <GenerateQaForm
+            resumeId={firstResumeId}
+            jobId={id}
+            onGenerated={() => utils.jobs.get.invalidate({ jobId: id })}
+          />
+        ) : (
+          <p className="text-sm text-[#2a1a10]/50">
+            <Link href="/resumes/new" className="underline">Add a resume</Link> first to generate Q&A.
+          </p>
+        )}
+      </Section>
+
+      {/* Concept topics */}
+      <Section title="Concept Topics">
+        {job.topicSets.length > 0 && (
+          <TopicList jobId={id} />
+        )}
+
+        {firstResumeId ? (
+          <GenerateTopicsButton
+            resumeId={firstResumeId}
+            jobId={id}
+            onGenerated={() => utils.jobs.get.invalidate({ jobId: id })}
+          />
+        ) : (
+          <p className="text-sm text-[#2a1a10]/50">
+            <Link href="/resumes/new" className="underline">Add a resume</Link> first to extract topics.
+          </p>
+        )}
+      </Section>
 
       {/* JD */}
-      <div className="mt-8">
-        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#2a1a10]/55">Job Description</h2>
-        <div className="mt-3 rounded-2xl border border-[#d9c9ad] bg-[#fbf6ea] p-6">
-          <pre className="whitespace-pre-wrap text-sm leading-relaxed text-[#2a1a10]/80 font-sans">
-            {job.jdText}
-          </pre>
-        </div>
-      </div>
+      <Section title="Job Description">
+        <pre className="whitespace-pre-wrap text-sm leading-relaxed text-[#2a1a10]/80 font-sans">
+          {job.jdText}
+        </pre>
+      </Section>
     </div>
   );
 }
