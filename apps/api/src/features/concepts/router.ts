@@ -13,6 +13,10 @@ import {
   topicStrategy,
 } from "./schema";
 
+const topicSetDetail = topicSetSummary.extend({
+  topics: z.array(z.string()),
+});
+
 export const conceptsRouter = router({
   extract: protectedProcedure
     .input(extractTopicsInput)
@@ -34,6 +38,25 @@ export const conceptsRouter = router({
         conceptsRepo: new ConceptsRepository(ctx.db),
         userId: ctx.user.id,
       });
+    }),
+
+  get: protectedProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .output(topicSetDetail)
+    .query(async ({ input, ctx }) => {
+      const repo = new ConceptsRepository(ctx.db);
+      const row = await repo.getById(ctx.user.id, input.id);
+      if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Topic set not found" });
+      const topics = Array.isArray(row.topics) ? (row.topics as string[]) : [];
+      return {
+        id: row.id,
+        resumeId: row.resumeId,
+        jobId: row.jobId,
+        strategy: topicStrategy.parse(row.strategy),
+        topicCount: topics.length,
+        topics,
+        createdAt: row.createdAt,
+      };
     }),
 
   list: protectedProcedure

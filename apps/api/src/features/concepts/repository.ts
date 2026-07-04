@@ -31,6 +31,15 @@ export class ConceptsRepository {
     return row;
   }
 
+  async getById(userId: string, id: string): Promise<TopicSetRow | null> {
+    const rows = await this.db
+      .select()
+      .from(topicSets)
+      .where(and(eq(topicSets.id, id), eq(topicSets.userId, userId)))
+      .limit(1);
+    return rows[0] ?? null;
+  }
+
   async listForUser(
     userId: string,
     filter: { resumeId?: string; jobId?: string },

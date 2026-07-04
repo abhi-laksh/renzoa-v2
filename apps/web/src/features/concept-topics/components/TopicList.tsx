@@ -31,18 +31,45 @@ export function TopicList({ resumeId, jobId }: Props) {
   return (
     <div className="space-y-4">
       {data.map((set) => (
-        <div key={set.id}>
-          <p className="mb-2 text-xs text-[#2a1a10]/45">
-            {set.topicCount} topics · {new Date(set.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-          </p>
-          <TopicSetTopics topicSetId={set.id} />
-        </div>
+        <TopicSetDetail key={set.id} topicSetId={set.id} createdAt={set.createdAt} />
       ))}
     </div>
   );
 }
 
-function TopicSetTopics({ topicSetId }: { topicSetId: string }) {
-  void topicSetId;
-  return <p className="text-xs text-[#2a1a10]/40 italic">Topic details loading…</p>;
+function TopicSetDetail({ topicSetId, createdAt }: { topicSetId: string; createdAt: number }) {
+  const { data, isLoading } = trpc.concepts.get.useQuery({ id: topicSetId });
+
+  const date = new Date(createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+  if (isLoading || !data) {
+    return (
+      <div>
+        <p className="mb-2 text-xs text-[#2a1a10]/45">{date}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-5 w-16 animate-pulse rounded-full bg-[#2a1a10]/8" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p className="mb-2 text-xs text-[#2a1a10]/45">
+        {data.topicCount} topics · {date}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {data.topics.map((topic, i) => (
+          <span
+            key={i}
+            className="rounded-full border border-[#d9c9ad] bg-white/60 px-2.5 py-0.5 text-xs text-[#2a1a10]/70"
+          >
+            {topic}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
