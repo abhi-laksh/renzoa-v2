@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
-import { resumes, type ResumeRow } from "../../db/schema";
+import { resumes, tailoredResumes, type ResumeRow, type TailoredResumeRow } from "../../db/schema";
 import type { ResumeJson } from "./schema";
 
 export class ResumeRepository {
@@ -23,6 +23,23 @@ export class ResumeRepository {
       .where(and(eq(resumes.userId, userId), eq(resumes.uploadId, uploadId)))
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  async list(userId: string): Promise<ResumeRow[]> {
+    return this.db
+      .select()
+      .from(resumes)
+      .where(eq(resumes.userId, userId))
+      .orderBy(desc(resumes.createdAt));
+  }
+
+  async update(userId: string, resumeId: string, data: ResumeJson): Promise<ResumeRow | null> {
+    const [updated] = await this.db
+      .update(resumes)
+      .set({ json: JSON.stringify(data), parseStatus: data.parseStatus, updatedAt: Date.now() })
+      .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId)))
+      .returning();
+    return updated ?? null;
   }
 
   async upsert(
@@ -59,5 +76,52 @@ export class ResumeRepository {
       throw new Error("Resume upsert returned no row");
     }
     return row;
+  }
+
+  async insertTailored(input: {
+    userId: string;
+    sourceResumeId: string;
+    jobId: string;
+    strategy: string;
+    json: ResumeJson;
+  }): Promise<TailoredResumeRow> {
+    const now = Date.now();
+    const [row] = await this.db
+      .insert(tailoredResumes)
+      .values({
+        id: nanoid(),
+        userId: input.userId,
+        sourceResumeId: input.sourceResumeId,
+        jobId: input.jobId,
+        strategy: input.strategy,
+        json: JSON.stringify(input.json),
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+    if (!row) throw new Error("insertTailored returned no row");
+    return row;
+  }
+
+  async getTailored(userId: string, tailoredId: string): Promise<TailoredResumeRow | null> {
+    const rows = await this.db
+      .select()
+      .from(tailoredResumes)
+      .where(and(eq(tailoredResumes.id, tailoredId), eq(tailoredResumes.userId, userId)))
+      .limit(1);
+    return rows[0] ?? null;
+  }
+
+  async listTailored(userId: string, sourceResumeId: string): Promise<TailoredResumeRow[]> {
+    return this.db
+      .select()
+      .from(tailoredResumes)
+      .where(
+        and(
+          eq(tailoredResumes.userId, userId),
+          eq(tailoredResumes.sourceResumeId, sourceResumeId),
+        ),
+      )
+      .orderBy(desc(tailoredResumes.createdAt));
   }
 }
