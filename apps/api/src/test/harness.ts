@@ -86,6 +86,8 @@ function buildEnv(): Env {
   return {
     DB: undefined as unknown as D1Database,
     KV: undefined as unknown as KVNamespace,
+    FILES: undefined as unknown as R2Bucket,
+    TASK_QUEUE: undefined as unknown as Queue<unknown>,
     GOOGLE_CLIENT_ID: "test-client",
     GOOGLE_CLIENT_SECRET: "test-secret",
     GOOGLE_REDIRECT_URI: "http://localhost/callback",
@@ -107,6 +109,9 @@ function stubAi(): AiAdapter {
     },
     async generateCoverLetter() {
       return { body: "stub" };
+    },
+    async tailorResume() {
+      throw new Error("AI adapter not provided in harness");
     },
   };
 }
@@ -150,24 +155,24 @@ export async function startHarness(opts: HarnessOpts = {}): Promise<Harness> {
     {
       id: uploadId,
       userId,
-      r2Key: `uploads/${userId}/${uploadId}.pdf`,
-      filename: "resume.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${userId}/${uploadId}.pdf`,
+      fileName: "resume.pdf",
+      fileSizeBytes: 1024,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: new Date(now),
+      updatedAt: new Date(now),
     },
     {
       id: otherUploadId,
       userId: otherUserId,
-      r2Key: `uploads/${otherUserId}/${otherUploadId}.pdf`,
-      filename: "other.pdf",
-      mimeType: "application/pdf",
+      fileKey: `uploads/${otherUserId}/${otherUploadId}.pdf`,
+      fileName: "other.pdf",
+      fileSizeBytes: 1024,
       status: "parsed",
       errorMessage: null,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: new Date(now),
+      updatedAt: new Date(now),
     },
   ]);
 

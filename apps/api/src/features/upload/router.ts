@@ -49,7 +49,7 @@ export const uploadRouter = router({
         {
           repository: ctx.uploadRepo,
           bucket: ctx.env.FILES,
-          queue: ctx.env.TASK_QUEUE,
+          queue: ctx.env.TASK_QUEUE as unknown as { send(message: unknown): Promise<void> },
         },
       );
     }),

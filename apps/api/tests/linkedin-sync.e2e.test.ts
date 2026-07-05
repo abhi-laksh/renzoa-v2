@@ -75,7 +75,7 @@ describe("linkedin.sync — happy path (cache miss)", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].uploadId).toBe(`linkedin:${userId}:${hash}`);
 
-    const data = resumeJsonSchema.parse(JSON.parse(rows[0].json));
+    const data = resumeJsonSchema.parse(JSON.parse(rows[0].json!));
     expect(data.basics.name).toBe("Jane Doe");
     expect(data.work).toHaveLength(2);
     expect(data.education).toHaveLength(1);
