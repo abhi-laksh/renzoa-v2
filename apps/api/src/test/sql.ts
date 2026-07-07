@@ -16,9 +16,9 @@ CREATE INDEX users_email_idx ON users(email);
 CREATE TABLE uploads (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
-  r2_key TEXT NOT NULL,
-  filename TEXT,
-  mime_type TEXT,
+  file_key TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  file_size_bytes INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
   error_message TEXT,
   created_at INTEGER NOT NULL,
