@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
 import { resumes, type ResumeRow } from "../../db/schema";
@@ -23,6 +23,20 @@ export class ResumeRepository {
       .where(and(eq(resumes.userId, userId), eq(resumes.uploadId, uploadId)))
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  async listByUser(userId: string): Promise<ResumeRow[]> {
+    return this.db
+      .select()
+      .from(resumes)
+      .where(eq(resumes.userId, userId))
+      .orderBy(desc(resumes.createdAt));
+  }
+
+  async deleteById(userId: string, resumeId: string): Promise<void> {
+    await this.db
+      .delete(resumes)
+      .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId)));
   }
 
   async upsert(
