@@ -33,6 +33,11 @@ export interface GenerateCoverLetterOutput {
   body: string;
 }
 
+export interface TailorResumeInput<T extends ZodTypeAny> {
+  schema: T;
+  prompt: string;
+}
+
 export interface AiAdapter {
   generateQaItems<T extends ZodTypeAny>(
     schema: T,
@@ -43,6 +48,7 @@ export interface AiAdapter {
     input: TopicsPromptInput,
   ): Promise<z.infer<T>>;
   generateCoverLetter(input: GenerateCoverLetterInput): Promise<GenerateCoverLetterOutput>;
+  tailorResume<T extends ZodTypeAny>(input: TailorResumeInput<T>): Promise<z.infer<T>>;
 }
 
 export const DEFAULT_MAX_OUTPUT_CHARS = 8000;
@@ -122,6 +128,11 @@ export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
         throw new Error("AI adapter not configured for prod — wire real provider before deploy");
       }
       return { body: stubCoverLetter(maxOutputChars) };
+    },
+    tailorResume<T extends ZodTypeAny>({ schema, prompt }: TailorResumeInput<T>): Promise<z.infer<T>> {
+      return call(schema, (strict) =>
+        strict ? prompt + "\n\nIMPORTANT: respond ONLY with the JSON object matching the schema. No markdown, no commentary." : prompt,
+      );
     },
   };
 }
