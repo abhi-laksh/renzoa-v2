@@ -51,4 +51,28 @@ export const conceptsRouter = router({
         createdAt: r.createdAt,
       }));
     }),
+
+  get: protectedProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .output(
+      topicSetSummary.extend({
+        topics: z.array(z.string()),
+      }),
+    )
+    .query(async ({ input, ctx }) => {
+      const repo = new ConceptsRepository(ctx.db);
+      const rows = await repo.listForUser(ctx.user.id, {});
+      const row = rows.find((r) => r.id === input.id);
+      if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Topic set not found" });
+      const topics = Array.isArray(row.topics) ? (row.topics as string[]) : [];
+      return {
+        id: row.id,
+        resumeId: row.resumeId,
+        jobId: row.jobId,
+        strategy: topicStrategy.parse(row.strategy),
+        topicCount: topics.length,
+        topics,
+        createdAt: row.createdAt,
+      };
+    }),
 });
