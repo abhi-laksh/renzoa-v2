@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { DrizzleD1 } from "../../db/client";
 import { uploads, type UploadRow } from "../../db/schema";
 import type { UploadStatus } from "./schema";
@@ -41,6 +41,15 @@ export class UploadRepository {
       .select()
       .from(uploads)
       .where(eq(uploads.id, id))
+      .limit(1);
+    return rows[0] ?? null;
+  }
+
+  async findByIdForUser(id: string, userId: string): Promise<UploadRow | null> {
+    const rows = await this.db
+      .select()
+      .from(uploads)
+      .where(and(eq(uploads.id, id), eq(uploads.userId, userId)))
       .limit(1);
     return rows[0] ?? null;
   }

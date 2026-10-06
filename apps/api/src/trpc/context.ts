@@ -7,6 +7,7 @@ import { AuthRepository } from "../features/auth/repository";
 import { UploadRepository } from "../features/upload/repository";
 import { JobsRepository } from "../features/jobs/repository";
 import { ArtifactsRepository } from "../features/jobs/artifacts-repository";
+import { ResumeRepository } from "../features/resume/repository";
 import type { User } from "../features/auth/schema";
 import { createAiAdapter, type AiAdapter } from "../adapters/ai";
 
@@ -39,6 +40,7 @@ export interface AppContext {
   uploadRepo: UploadRepository;
   jobsRepo: JobsRepository;
   artifactsRepo: ArtifactsRepository;
+  resumeRepo: ResumeRepository;
   ai: AiAdapter;
   aiFactory: () => AiAdapter;
 }
@@ -78,6 +80,7 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
     const uploadRepo = new UploadRepository(db);
     const jobsRepo = new JobsRepository(db);
     const artifactsRepo = new ArtifactsRepository(db);
+    const resumeRepo = new ResumeRepository(db);
 
     const token = extractToken(c);
     let user: User | null = null;
@@ -105,6 +108,7 @@ export function createContextFactory(overrides: ContextOverrides = {}) {
       uploadRepo,
       jobsRepo,
       artifactsRepo,
+      resumeRepo,
       ai,
       aiFactory,
     };
