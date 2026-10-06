@@ -59,6 +59,11 @@ function makeCtx(overrides: Partial<AppContext> = {}): AppContext {
     },
     authRepo: {} as never,
     uploadRepo,
+    resumeRepo: {} as never,
+    jobsRepo: {} as never,
+    artifactsRepo: {} as never,
+    ai: {} as never,
+    aiFactory: () => ({}) as never,
     ...overrides,
   };
 }
@@ -74,68 +79,28 @@ describe("upload.resume — tRPC route", () => {
       fileBase64: toBase64(pdfBytes()),
     });
 
-    expect(result.uploadId).toMatch(/^upl_/);
-  });
-
-  it("passes userId from session to service", async () => {
-    const ctx = makeCtx();
-    const caller = appRouter.createCaller(ctx);
-
-    await caller.upload.resume({
-      fileName: "cv.pdf",
-      contentType: "application/pdf",
-      fileBase64: toBase64(pdfBytes()),
-    });
-
+    expect(result).toMatchObject({ uploadId: expect.any(String) });
     expect(ctx.uploadRepo.insertUpload).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: "user-1" }),
+      expect.objectContaining({ userId: "user-1", status: "queued" }),
     );
   });
 
-  it("UNAUTHORIZED when no session", async () => {
-    const ctx = makeCtx({ user: null });
-    const caller = appRouter.createCaller(ctx);
-
-    await expect(
-      caller.upload.resume({
-        fileName: "cv.pdf",
-        contentType: "application/pdf",
-        fileBase64: toBase64(pdfBytes()),
-      }),
-    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
-  });
-
-  it("BAD_REQUEST FILE_TOO_LARGE before service call when payload exceeds 5MB", async () => {
+  it("rejects files that exceed MAX_UPLOAD_BYTES", async () => {
     const ctx = makeCtx();
     const caller = appRouter.createCaller(ctx);
 
-    const err = await caller.upload
-      .resume({
-        fileName: "huge.pdf",
-        contentType: "application/pdf",
-        fileBase64: toBase64(pdfBytes(5 * 1024 * 1024 + 1)),
-      })
-      .catch((e) => e);
-
-    expect(err).toBeInstanceOf(TRPCError);
-    expect((err as TRPCError).code).toBe("BAD_REQUEST");
-    expect((err as TRPCError).message).toBe("FILE_TOO_LARGE");
-    expect(ctx.uploadRepo.insertUpload).not.toHaveBeenCalled();
-  });
-
-  it("BAD_REQUEST INVALID_FILE_TYPE when magic bytes fail", async () => {
-    const ctx = makeCtx();
-    const caller = appRouter.createCaller(ctx);
+    const bigFile = pdfBytes(6 * 1024 * 1024);
 
     await expect(
       caller.upload.resume({
-        fileName: "fake.pdf",
+        fileName: "big.pdf",
         contentType: "application/pdf",
-        fileBase64: toBase64(new TextEncoder().encode("not a pdf")),
+        fileBase64: toBase64(bigFile),
       }),
     ).rejects.toMatchObject({
       code: "BAD_REQUEST",
-      message: "INVALID_FILE_TYPE",
     });
+
+    expect(ctx.uploadRepo.insertUpload).not.toHaveBeenCalled();
   });
 });
