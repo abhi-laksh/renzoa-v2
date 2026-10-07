@@ -1,10 +1,22 @@
-export const dynamic = "force-dynamic";
+"use client";
 
+import { EmptyState, LinkButton, PageHeader } from "@/components/app/ui";
+
+// NOTE: the API does not expose a `resume` tRPC router yet (AppRouter has no
+// `resume.list`). Once it exists, swap this empty state for
+// `trpc.resume.list.useQuery()` and render { id, status, createdAt } rows.
 export default function ResumesPage() {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="text-3xl font-semibold">Your resumes</h1>
-      <p className="mt-3 text-sm text-neutral-600">Signed in. Resume features land next.</p>
-    </main>
+    <>
+      <PageHeader
+        title="Resumes"
+        description="Resumes imported from LinkedIn or PDF."
+        action={<LinkButton href="/profile">Import from LinkedIn</LinkButton>}
+      />
+      <EmptyState
+        message="No resumes to show yet. Import one from your LinkedIn profile to get started."
+        action={<LinkButton href="/profile" variant="secondary">Go to import</LinkButton>}
+      />
+    </>
   );
 }
