@@ -1,11 +1,19 @@
 import Link from "next/link";
+import { ResumeList } from "@/features/resumes/components/ResumeList";
+import { UploadStatusBanner } from "@/features/resumes/components/UploadStatusBanner";
 
 export const dynamic = "force-dynamic";
 
-export default function ResumesPage() {
+interface ResumesPageProps {
+  searchParams: Promise<{ uploadId?: string }>;
+}
+
+export default async function ResumesPage({ searchParams }: ResumesPageProps) {
+  const { uploadId } = await searchParams;
+
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
-      <div className="flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-[var(--fg)]">Resumes</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
@@ -20,18 +28,9 @@ export default function ResumesPage() {
         </Link>
       </div>
 
-      <div className="mt-8 rounded-xl border border-dashed border-[var(--border)] px-6 py-12 text-center">
-        <p className="text-sm text-[var(--muted)]">No resumes yet.</p>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Upload a PDF resume to begin.
-        </p>
-        <Link
-          href="/resumes/new"
-          className="mt-4 inline-block rounded-full bg-[var(--primary)] px-5 py-2 text-sm font-medium text-[var(--primary-fg)] transition hover:opacity-90"
-        >
-          Upload your resume
-        </Link>
-      </div>
+      {uploadId && <UploadStatusBanner uploadId={uploadId} />}
+
+      <ResumeList />
 
       <div className="mt-8 border-t border-[var(--border)] pt-6">
         <Link href="/jobs" className="text-sm text-[var(--muted)] hover:text-[var(--fg)]">

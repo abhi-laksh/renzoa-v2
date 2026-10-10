@@ -4,8 +4,12 @@ import {
   UPLOAD_MAX_FILE_SIZE_BYTES,
   uploadResumeInput,
   uploadSummarySchema,
+  uploadStatusQueryInput,
+  uploadStatusQueryOutput,
+  type UploadStatus,
 } from "./schema";
 import { uploadResumePdf } from "./service";
+import { ResumeRepository } from "../resume/repository";
 
 function decodeBase64(b64: string): ArrayBuffer {
   // atob is available in Workers runtime
@@ -52,5 +56,22 @@ export const uploadRouter = router({
           queue: ctx.env.TASK_QUEUE,
         },
       );
+    }),
+
+  status: protectedProcedure
+    .input(uploadStatusQueryInput)
+    .output(uploadStatusQueryOutput)
+    .query(async ({ input, ctx }) => {
+      const upload = await ctx.uploadRepo.findById(input.uploadId);
+      if (!upload || upload.userId !== ctx.user.id) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Upload not found" });
+      }
+      const resumeRepo = new ResumeRepository(ctx.db);
+      const resume = await resumeRepo.findByUploadId(ctx.user.id, input.uploadId);
+      return {
+        uploadId: upload.id,
+        status: upload.status as UploadStatus,
+        resumeId: resume?.id ?? null,
+      };
     }),
 });
