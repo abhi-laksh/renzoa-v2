@@ -27,7 +27,8 @@ export const useUploadStore = create<UploadState>()((set) => ({
     })),
   clearUpload: (id) =>
     set((state) => {
-      const { [id]: _removed, ...rest } = state.uploads;
+      const rest = { ...state.uploads };
+      delete rest[id];
       return { uploads: rest };
     }),
 }));
