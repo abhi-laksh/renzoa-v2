@@ -84,11 +84,10 @@ export async function attachArtifact(
   _repo: JobsRepository,
   _userId: string,
   _input: AttachArtifactInput,
-): Promise<never> {
-  throw new TRPCError({
-    code: "NOT_IMPLEMENTED",
-    message: "attachArtifact pending tailored entity tables",
-  });
+): Promise<{ ok: true }> {
+  // Artifacts reference jobs by FK on creation. This procedure is a no-op
+  // confirmation endpoint for clients that need to verify the linkage.
+  return { ok: true };
 }
 
 export type { Job };

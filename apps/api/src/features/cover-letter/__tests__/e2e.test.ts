@@ -11,6 +11,9 @@ let aiCalls: { prompt: string }[] = [];
 
 function recordingAi(body = "Dear Hiring Team,\n\nGenerated cover letter body.\n\nSincerely,\nCandidate"): AiAdapter {
   return {
+    async generateQaItems() { return {} as never; },
+    async extractTopics() { return {} as never; },
+    async tailorResume() { return {} as never; },
     async generateCoverLetter({ prompt }) {
       aiCalls.push({ prompt });
       return { body };
@@ -166,7 +169,12 @@ describe("cover-letter e2e", () => {
   });
 
   it("empty AI body → INTERNAL_SERVER_ERROR (no row persisted)", async () => {
-    h.setAi({ async generateCoverLetter() { return { body: "   " }; } });
+    h.setAi({
+      async generateQaItems() { return {} as never; },
+      async extractTopics() { return {} as never; },
+      async tailorResume() { return {} as never; },
+      async generateCoverLetter() { return { body: "   " }; },
+    });
     const before = await h.db.select().from(coverLetters);
     const res = await call(
       "tailor.coverLetter",
@@ -181,7 +189,12 @@ describe("cover-letter e2e", () => {
 
   it("body cap: AI output > MAX_BODY_CHARS truncated to cap", async () => {
     const huge = "x".repeat(20000);
-    h.setAi({ async generateCoverLetter() { return { body: huge }; } });
+    h.setAi({
+      async generateQaItems() { return {} as never; },
+      async extractTopics() { return {} as never; },
+      async tailorResume() { return {} as never; },
+      async generateCoverLetter() { return { body: huge }; },
+    });
     const res = await call(
       "tailor.coverLetter",
       { resumeId: h.ids.resumeId, jobId: h.ids.jobId, tone: "professional" },
