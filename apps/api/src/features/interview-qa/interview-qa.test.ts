@@ -21,6 +21,12 @@ function adapterReturning(items: ReturnType<typeof fakeQaItems>): AiAdapter {
     async extractTopics() {
       return { topics: [] } as never;
     },
+    async generateCoverLetter() {
+      return { body: "stub" };
+    },
+    async generateTailoredResume() {
+      throw new Error("not implemented");
+    },
   };
 }
 
@@ -206,6 +212,12 @@ describe("interviewQa.generate — edge cases", () => {
       },
       async extractTopics() {
         return { topics: [] } as never;
+      },
+      async generateCoverLetter() {
+        return { body: "stub" };
+      },
+      async generateTailoredResume() {
+        throw new Error("not implemented");
       },
     };
     const harness = await startHarness({ ai: failingAdapter });

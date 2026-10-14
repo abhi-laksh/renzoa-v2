@@ -86,6 +86,8 @@ function buildEnv(): Env {
   return {
     DB: undefined as unknown as D1Database,
     KV: undefined as unknown as KVNamespace,
+    FILES: undefined as unknown as R2Bucket,
+    TASK_QUEUE: undefined as unknown as Queue<unknown>,
     GOOGLE_CLIENT_ID: "test-client",
     GOOGLE_CLIENT_SECRET: "test-secret",
     GOOGLE_REDIRECT_URI: "http://localhost/callback",
@@ -107,6 +109,9 @@ function stubAi(): AiAdapter {
     },
     async generateCoverLetter() {
       return { body: "stub" };
+    },
+    async generateTailoredResume() {
+      throw new Error("AI adapter not provided in harness");
     },
   };
 }

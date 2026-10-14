@@ -7,6 +7,9 @@ const resume: ResumeRow = {
   id: "r1",
   userId: "u1",
   title: "SWE",
+  json: null,
+  uploadId: null,
+  parseStatus: null,
   content: { skills: ["ts", "node"] } as unknown as ResumeRow["content"],
   createdAt: 1,
   updatedAt: 1,
@@ -51,6 +54,9 @@ function fakeAi(): AiAdapter & { calls: number; lastPrompt: string | null } {
   const adapter = {
     calls: 0,
     lastPrompt: null as string | null,
+    async generateQaItems() { throw new Error("not implemented"); },
+    async extractTopics() { throw new Error("not implemented"); },
+    async generateTailoredResume() { throw new Error("not implemented"); },
     async generateCoverLetter({ prompt }: { prompt: string }) {
       adapter.calls += 1;
       adapter.lastPrompt = prompt;
@@ -94,7 +100,7 @@ describe("tailorCoverLetter — happy path", () => {
 
   it("missing resume → NOT_FOUND", async () => {
     const repos = fakeRepos();
-    repos.resumeRepo.getById = vi.fn(async () => null);
+    repos.resumeRepo.getById = vi.fn(async () => null) as never;
     await expect(
       tailorCoverLetter(
         { userId: "u1", resumeId: "r1", jobId: "j1", tone: "professional" },
@@ -110,7 +116,7 @@ describe("tailorCoverLetter — happy path", () => {
 
   it("missing job → NOT_FOUND", async () => {
     const repos = fakeRepos();
-    repos.jobsRepo.getJobById = vi.fn(async () => null);
+    repos.jobsRepo.getJobById = vi.fn(async () => null) as never;
     await expect(
       tailorCoverLetter(
         { userId: "u1", resumeId: "r1", jobId: "j1", tone: "professional" },
@@ -126,7 +132,7 @@ describe("tailorCoverLetter — happy path", () => {
 
   it("empty AI output → INTERNAL_SERVER_ERROR", async () => {
     const repos = fakeRepos();
-    const ai: AiAdapter = { generateCoverLetter: async () => ({ body: "   " }) };
+    const ai: AiAdapter = { ...fakeAi(), generateCoverLetter: async () => ({ body: "   " }) };
     await expect(
       tailorCoverLetter(
         { userId: "u1", resumeId: "r1", jobId: "j1", tone: "professional" },

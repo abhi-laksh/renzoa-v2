@@ -33,6 +33,11 @@ export interface GenerateCoverLetterOutput {
   body: string;
 }
 
+export interface GenerateTailoredResumeInput<T extends ZodTypeAny> {
+  schema: T;
+  prompt: string;
+}
+
 export interface AiAdapter {
   generateQaItems<T extends ZodTypeAny>(
     schema: T,
@@ -43,6 +48,9 @@ export interface AiAdapter {
     input: TopicsPromptInput,
   ): Promise<z.infer<T>>;
   generateCoverLetter(input: GenerateCoverLetterInput): Promise<GenerateCoverLetterOutput>;
+  generateTailoredResume<T extends ZodTypeAny>(
+    input: GenerateTailoredResumeInput<T>,
+  ): Promise<z.infer<T>>;
 }
 
 export const DEFAULT_MAX_OUTPUT_CHARS = 8000;
@@ -123,5 +131,9 @@ export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
       }
       return { body: stubCoverLetter(maxOutputChars) };
     },
+    generateTailoredResume: ({ schema, prompt }) =>
+      call(schema, (strict) =>
+        strict ? prompt + "\n\nIMPORTANT: respond ONLY with the JSON object matching the schema. No markdown, no commentary." : prompt,
+      ),
   };
 }
