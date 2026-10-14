@@ -59,6 +59,10 @@ function makeCtx(overrides: Partial<AppContext> = {}): AppContext {
     },
     authRepo: {} as never,
     uploadRepo,
+    jobsRepo: {} as never,
+    artifactsRepo: {} as never,
+    ai: {} as never,
+    aiFactory: () => ({}) as never,
     ...overrides,
   };
 }

@@ -13,6 +13,12 @@ function adapterReturning(topics: string[]): AiAdapter {
     async extractTopics() {
       return { topics } as never;
     },
+    async generateCoverLetter() {
+      return { body: "stub" };
+    },
+    async generateTailoredResume() {
+      throw new Error("not implemented");
+    },
   };
 }
 
@@ -154,6 +160,12 @@ describe("concepts.extract — edge cases", () => {
       },
       async extractTopics() {
         throw new Error("schema mismatch after retry");
+      },
+      async generateCoverLetter() {
+        return { body: "stub" };
+      },
+      async generateTailoredResume() {
+        throw new Error("not implemented");
       },
     };
     const harness = await startHarness({ ai: failingAdapter });
