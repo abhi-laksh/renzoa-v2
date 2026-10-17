@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
 import { resumes, type ResumeRow } from "../../db/schema";
@@ -59,5 +59,25 @@ export class ResumeRepository {
       throw new Error("Resume upsert returned no row");
     }
     return row;
+  }
+
+  async list(userId: string, limit: number): Promise<ResumeRow[]> {
+    return this.db
+      .select()
+      .from(resumes)
+      .where(eq(resumes.userId, userId))
+      .orderBy(desc(resumes.createdAt))
+      .limit(limit);
+  }
+
+  async update(userId: string, resumeId: string, data: ResumeJson): Promise<ResumeRow | null> {
+    const now = Date.now();
+    const json = JSON.stringify(data);
+    const [row] = await this.db
+      .update(resumes)
+      .set({ json, parseStatus: data.parseStatus, updatedAt: now })
+      .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId)))
+      .returning();
+    return row ?? null;
   }
 }
