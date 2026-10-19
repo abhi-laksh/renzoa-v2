@@ -14,6 +14,7 @@ const tailorResumeInput = z.object({
 });
 
 const tailorResumeOutput = z.object({
+  tailoredResumeId: z.string(),
   tailoredResume: resumeJsonSchema,
 });
 

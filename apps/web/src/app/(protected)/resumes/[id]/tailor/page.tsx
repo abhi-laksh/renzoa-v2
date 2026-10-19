@@ -19,12 +19,12 @@ export default function TailorResumePage() {
   const params = useParams<{ id: string }>();
   const [jobId, setJobId] = useState("");
   const [strategy, setStrategy] = useState<Strategy>("ats-keyword");
-  const [result, setResult] = useState<unknown>(null);
+  const [result, setResult] = useState<{ tailoredResumeId: string; tailoredResume: unknown } | null>(null);
 
   const jobsQuery = trpc.jobs.list.useQuery({ limit: 50 });
   const tailorMut = trpc.tailor.resume.useMutation({
     onSuccess(data) {
-      setResult(data.tailoredResume);
+      setResult({ tailoredResumeId: data.tailoredResumeId, tailoredResume: data.tailoredResume });
     },
   });
 
@@ -48,10 +48,10 @@ export default function TailorResumePage() {
         <div className="space-y-4">
           <div className="rounded-2xl border border-green-200 bg-green-50 p-5">
             <p className="font-medium text-green-800">Tailoring complete!</p>
-            <p className="mt-1 text-sm text-green-700">Your tailored resume is ready below.</p>
+            <p className="mt-1 text-sm text-green-700">Saved as tailored resume <code className="rounded bg-green-100 px-1 text-xs">{result.tailoredResumeId}</code>.</p>
           </div>
           <pre className="overflow-x-auto rounded-xl bg-neutral-900 p-5 text-xs text-neutral-100">
-            {JSON.stringify(result, null, 2)}
+            {JSON.stringify(result.tailoredResume, null, 2)}
           </pre>
           <button
             type="button"

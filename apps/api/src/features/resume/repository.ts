@@ -1,8 +1,9 @@
 import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
-import { resumes, type ResumeRow } from "../../db/schema";
+import { resumes, tailoredResumes, type ResumeRow, type TailoredResumeRow } from "../../db/schema";
 import type { ResumeJson } from "./schema";
+import type { TailorStrategyKey } from "./strategies/types";
 
 export class ResumeRepository {
   constructor(private db: DrizzleD1) {}
@@ -87,5 +88,36 @@ export class ResumeRepository {
       .where(and(eq(resumes.id, id), eq(resumes.userId, userId)))
       .returning();
     return row ?? null;
+  }
+
+  async insertTailored(
+    userId: string,
+    sourceResumeId: string,
+    jobId: string,
+    strategy: TailorStrategyKey,
+    data: ResumeJson,
+  ): Promise<TailoredResumeRow> {
+    const [row] = await this.db
+      .insert(tailoredResumes)
+      .values({
+        id: nanoid(),
+        userId,
+        sourceResumeId,
+        jobId,
+        strategy,
+        json: JSON.stringify(data),
+        createdAt: Date.now(),
+      })
+      .returning();
+    if (!row) throw new Error("tailored_resumes insert returned no row");
+    return row;
+  }
+
+  async listTailored(userId: string, sourceResumeId: string): Promise<TailoredResumeRow[]> {
+    return this.db
+      .select()
+      .from(tailoredResumes)
+      .where(and(eq(tailoredResumes.userId, userId), eq(tailoredResumes.sourceResumeId, sourceResumeId)))
+      .orderBy(desc(tailoredResumes.createdAt));
   }
 }

@@ -21,7 +21,7 @@ export interface TailorResumeDeps {
 export async function tailorResume(
   args: TailorResumeArgs,
   deps: TailorResumeDeps,
-): Promise<{ tailoredResume: ResumeJson }> {
+): Promise<{ tailoredResumeId: string; tailoredResume: ResumeJson }> {
   const resume = await deps.resumeRepo.getById(args.userId, args.resumeId);
   if (!resume) {
     throw new TRPCError({ code: "NOT_FOUND", message: "Resume not found" });
@@ -45,5 +45,14 @@ export async function tailorResume(
     });
   }
 
-  return { tailoredResume };
+  const validated = resumeJsonSchema.parse(tailoredResume);
+  const row = await deps.resumeRepo.insertTailored(
+    args.userId,
+    args.resumeId,
+    args.jobId,
+    args.strategy,
+    validated,
+  );
+
+  return { tailoredResumeId: row.id, tailoredResume: validated };
 }
