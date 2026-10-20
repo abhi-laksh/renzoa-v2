@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
-import { resumes, type ResumeRow } from "../../db/schema";
+import { resumes, tailoredResumes, type ResumeRow, type TailoredResumeRow } from "../../db/schema";
 import type { ResumeJson } from "./schema";
 
 export class ResumeRepository {
@@ -23,6 +23,30 @@ export class ResumeRepository {
       .where(and(eq(resumes.userId, userId), eq(resumes.uploadId, uploadId)))
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  async insertTailored(input: {
+    userId: string;
+    sourceResumeId: string;
+    jobId: string;
+    strategy: string;
+    json: ResumeJson;
+  }): Promise<TailoredResumeRow> {
+    const now = Date.now();
+    const [row] = await this.db
+      .insert(tailoredResumes)
+      .values({
+        id: nanoid(),
+        userId: input.userId,
+        sourceResumeId: input.sourceResumeId,
+        jobId: input.jobId,
+        strategy: input.strategy,
+        json: JSON.stringify(input.json),
+        createdAt: now,
+      })
+      .returning();
+    if (!row) throw new Error("tailored_resumes insert returned no row");
+    return row;
   }
 
   async upsert(
