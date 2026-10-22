@@ -87,12 +87,21 @@ export type ResumeLink = z.infer<typeof linkSchema>;
 export const resumeRowSchema = z.object({
   id: z.string(),
   userId: z.string(),
-  uploadId: z.string(),
-  source: resumeSourceSchema,
-  data: resumeJsonSchema,
-  parseStatus: parseStatusSchema,
+  uploadId: z.string().nullable(),
+  parseStatus: parseStatusSchema.nullable(),
+  json: z.string().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
 
-export type ResumeRow = z.infer<typeof resumeRowSchema>;
+export const resumeSummarySchema = resumeRowSchema.omit({ json: true });
+
+export const getResumeInput = z.object({ id: z.string().min(1) });
+
+export const updateResumeInput = z.object({
+  id: z.string().min(1),
+  data: resumeJsonSchema,
+});
+
+export type ResumeRowDto = z.infer<typeof resumeRowSchema>;
+export type ResumeSummary = z.infer<typeof resumeSummarySchema>;
