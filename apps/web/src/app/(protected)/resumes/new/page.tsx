@@ -62,7 +62,7 @@ export default function NewResumePage() {
       </div>
 
       <h1 className="text-2xl font-semibold text-neutral-900">Upload a resume PDF</h1>
-      <p className="mt-2 text-sm text-neutral-500">We'll parse it and structure the content for you.</p>
+      <p className="mt-2 text-sm text-neutral-500">We’ll parse it and structure the content for you.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-6">
         <div
