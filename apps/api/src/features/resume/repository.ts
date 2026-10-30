@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import type { DrizzleD1 } from "../../db/client";
-import { resumes, type ResumeRow } from "../../db/schema";
+import { resumes, tailoredResumes, type ResumeRow, type TailoredResumeRow } from "../../db/schema";
 import type { ResumeJson } from "./schema";
 
 export class ResumeRepository {
@@ -59,5 +59,57 @@ export class ResumeRepository {
       throw new Error("Resume upsert returned no row");
     }
     return row;
+  }
+
+  async listByUser(userId: string): Promise<ResumeRow[]> {
+    return this.db
+      .select()
+      .from(resumes)
+      .where(eq(resumes.userId, userId))
+      .orderBy(desc(resumes.createdAt));
+  }
+
+  async update(userId: string, resumeId: string, data: Partial<ResumeJson>): Promise<ResumeRow | null> {
+    const now = Date.now();
+    const [row] = await this.db
+      .update(resumes)
+      .set({ json: JSON.stringify(data), updatedAt: now })
+      .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId)))
+      .returning();
+    return row ?? null;
+  }
+
+  async insertTailored(
+    userId: string,
+    resumeId: string,
+    jobId: string,
+    strategy: string,
+    data: ResumeJson,
+  ): Promise<TailoredResumeRow> {
+    const now = Date.now();
+    const [row] = await this.db
+      .insert(tailoredResumes)
+      .values({
+        id: nanoid(),
+        userId,
+        resumeId,
+        jobId,
+        strategy,
+        json: JSON.stringify(data),
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+    if (!row) throw new Error("insertTailored returned no row");
+    return row;
+  }
+
+  async getTailored(userId: string, tailoredResumeId: string): Promise<TailoredResumeRow | null> {
+    const rows = await this.db
+      .select()
+      .from(tailoredResumes)
+      .where(and(eq(tailoredResumes.id, tailoredResumeId), eq(tailoredResumes.userId, userId)))
+      .limit(1);
+    return rows[0] ?? null;
   }
 }

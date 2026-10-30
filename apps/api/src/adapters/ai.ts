@@ -33,6 +33,10 @@ export interface GenerateCoverLetterOutput {
   body: string;
 }
 
+export interface TailorResumeInput {
+  prompt: string;
+}
+
 export interface AiAdapter {
   generateQaItems<T extends ZodTypeAny>(
     schema: T,
@@ -43,6 +47,7 @@ export interface AiAdapter {
     input: TopicsPromptInput,
   ): Promise<z.infer<T>>;
   generateCoverLetter(input: GenerateCoverLetterInput): Promise<GenerateCoverLetterOutput>;
+  tailorResume<T extends ZodTypeAny>(schema: T, input: TailorResumeInput): Promise<z.infer<T>>;
 }
 
 export const DEFAULT_MAX_OUTPUT_CHARS = 8000;
@@ -117,6 +122,8 @@ export function createAiAdapter(opts: AiAdapterOpts): AiAdapter {
   return {
     generateQaItems: (schema, input) => call(schema, (strict) => buildQaPrompt(input, strict)),
     extractTopics: (schema, input) => call(schema, (strict) => buildTopicsPrompt(input, strict)),
+    tailorResume: (schema, input) =>
+      call(schema, (strict) => (strict ? input.prompt + STRICT_SUFFIX : input.prompt)),
     async generateCoverLetter({ maxOutputChars = DEFAULT_MAX_OUTPUT_CHARS }) {
       if (opts.ENV === "prod" && !hasKey) {
         throw new Error("AI adapter not configured for prod — wire real provider before deploy");
